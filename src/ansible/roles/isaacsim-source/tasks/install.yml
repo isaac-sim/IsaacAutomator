@@ -92,8 +92,16 @@
     state: absent
   when: isaacsim_build_needed
 
+# The full output goes to the log; a failed build stops the play here and
+# shows the end of the log, instead of passing on to a missing ~/IsaacSim.
 - name: Build Isaac Sim
-  shell: ./build.sh --release 2>&1 | tee /tmp/isaacsim-build.log
+  shell: |
+    ./build.sh --release > /tmp/isaacsim-build.log 2>&1 || {
+      rc=$?
+      echo "Isaac Sim build failed (exit $rc). Last lines of /tmp/isaacsim-build.log:"
+      tail -n 60 /tmp/isaacsim-build.log
+      exit $rc
+    }
   args:
     chdir: "{{ isaacsim_source_dir }}"
   become_user: "{{ ansible_user }}"
@@ -141,7 +149,13 @@
   when: isaacsim_build_needed
 
 - name: Run post_install.sh
-  shell: ./post_install.sh 2>&1 | tee /tmp/isaacsim-post-install.log
+  shell: |
+    ./post_install.sh > /tmp/isaacsim-post-install.log 2>&1 || {
+      rc=$?
+      echo "post_install.sh failed (exit $rc). Last lines of /tmp/isaacsim-post-install.log:"
+      tail -n 60 /tmp/isaacsim-post-install.log
+      exit $rc
+    }
   args:
     chdir: "/home/{{ ansible_user }}/IsaacSim"
   become_user: "{{ ansible_user }}"

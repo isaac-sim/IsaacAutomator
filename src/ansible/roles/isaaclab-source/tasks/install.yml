@@ -97,7 +97,13 @@
   when: not isaacsim_dir_stat.stat.exists
 
 - name: Install Isaac Lab
-  shell: ./isaaclab.sh --install 2>&1 | tee /tmp/isaaclab-install.log
+  shell: |
+    ./isaaclab.sh --install > /tmp/isaaclab-install.log 2>&1 || {
+      rc=$?
+      echo "Isaac Lab install failed (exit $rc). Last lines of /tmp/isaaclab-install.log:"
+      tail -n 60 /tmp/isaaclab-install.log
+      exit $rc
+    }
   args:
     chdir: "{{ isaaclab_dir }}"
   become_user: "{{ ansible_user }}"
