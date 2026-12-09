@@ -316,7 +316,7 @@ Options:
                                 [default: ubuntu]
   --upload / --no-upload        Upload user data from "uploads/" to cloud
                                 instances.  [default: upload]
-  --instance-type TEXT          Instance type (G4dn, G5, G6, G6e supported).
+  --instance-type TEXT          Instance type (G4dn, G5, G6, G6e, G7e, G7 supported).
                                 [default: g6e.2xlarge]
   --region TEXT                 AWS Region.  [default: us-east-1]
 
@@ -739,7 +739,7 @@ Builds an AMI prefixed with `isaacautomator.isaacworkstation.`.
 Key options:
 
 - The image name can be passed as a positional argument: `./image-aws my-image-name`
-- `--instance-type` — Instance type for the Packer build (G4dn, G5, G6, G6e supported; default: `g6e.2xlarge`)
+- `--instance-type` — Instance type for the Packer build (G4dn, G5, G6, G6e, G7e, G7 supported; default: `g6e.2xlarge`)
 - `--region` — AWS Region, can be entered as `us-east-1` or `US East 1` (default: `us-east-1`)
 - `--existing` — `overwrite` or `fail` if an AMI with the same name already exists (default: `fail`)
 - `--isaacsim` / `--isaaclab` / `--isaaclab-arena` — Git refs to bake into the image

@@ -71,6 +71,18 @@ class ImageAWSCommand(DeployCommand):
         "g6e.16xlarge",
         "g6e.24xlarge",
         "g6e.48xlarge",
+        "g7e.2xlarge",
+        "g7e.4xlarge",
+        "g7e.8xlarge",
+        "g7e.12xlarge",
+        "g7e.24xlarge",
+        "g7e.48xlarge",
+        "g7.2xlarge",
+        "g7.4xlarge",
+        "g7.8xlarge",
+        "g7.12xlarge",
+        "g7.24xlarge",
+        "g7.48xlarge",
     ]
 
     @staticmethod
@@ -158,7 +170,7 @@ class ImageAWSCommand(DeployCommand):
                 ),
                 prompt=colorize_prompt(
                     "* Instance Type for Packer build "
-                    + "(G5, G4dn, G6 and G6e are supported, see https://docs.aws.amazon.com/dlami/latest/devguide/gpu.html)"
+                    + "(G4dn, G5, G6, G6e, G7e and G7 are supported, see https://docs.aws.amazon.com/dlami/latest/devguide/gpu.html)"
                 ),
                 show_default=True,
                 default=config["aws_default_isaac_workstation_instance_type"],

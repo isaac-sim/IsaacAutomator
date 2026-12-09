@@ -84,6 +84,13 @@ class DeployAWSCommand(DeployCommand):
         "g7e.12xlarge",
         "g7e.24xlarge",
         "g7e.48xlarge",
+        # AWS RTX PRO 4500 Blackwell Server Edition - https://aws.amazon.com/ec2/instance-types/g7/
+        "g7.2xlarge",
+        "g7.4xlarge",
+        "g7.8xlarge",
+        "g7.12xlarge",
+        "g7.24xlarge",
+        "g7.48xlarge",
     ]
 
     @staticmethod
@@ -152,7 +159,7 @@ class DeployAWSCommand(DeployCommand):
                 ),
                 prompt=colorize_prompt(
                     "* Instance Type "
-                    + "(G5, G4dn, G6 and G6e are supported, see https://docs.aws.amazon.com/dlami/latest/devguide/gpu.html)"
+                    + "(G4dn, G5, G6, G6e, G7e and G7 are supported, see https://docs.aws.amazon.com/dlami/latest/devguide/gpu.html)"
                 ),
                 show_default=True,
                 default=config["aws_default_isaac_workstation_instance_type"],
