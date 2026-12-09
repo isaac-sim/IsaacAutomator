@@ -16,29 +16,28 @@
 
 - name: Install system dependencies
   apt:
-    name: "{{ item }}"
+    name:
+      - build-essential
+      - gcc-11
+      - g++-11
+      - cmake
+      - git
+      - git-lfs
+      - python3
+      - python3-pip
+      - python3-venv
+      - libvulkan-dev
+      - vulkan-tools
+      - libgl1-mesa-dev
+      - libglu1-mesa-dev
+      - libx11-dev
+      - libxcursor-dev
+      - libxrandr-dev
+      - libxinerama-dev
+      - libxi-dev
+      - libxkbcommon-dev
+      - curl
     state: latest
-  with_items:
-    - build-essential
-    - gcc-11
-    - g++-11
-    - cmake
-    - git
-    - git-lfs
-    - python3
-    - python3-pip
-    - python3-venv
-    - libvulkan-dev
-    - vulkan-tools
-    - libgl1-mesa-dev
-    - libglu1-mesa-dev
-    - libx11-dev
-    - libxcursor-dev
-    - libxrandr-dev
-    - libxinerama-dev
-    - libxi-dev
-    - libxkbcommon-dev
-    - curl
 
 - name: Set GCC 11 as default
   shell: |

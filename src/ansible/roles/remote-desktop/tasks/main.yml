@@ -20,14 +20,13 @@
   service_facts:
 
 - name: Prerequisites (1)
-  apt: |
-    name="{{ item }}"
-    state=latest
-    update_cache=yes
-    install_recommends=no
-  with_items:
-    - ubuntu-desktop
-    - python3-pip
+  apt:
+    name:
+      - ubuntu-desktop
+      - python3-pip
+    state: latest
+    update_cache: yes
+    install_recommends: no
 
 # install only if ubuntu 20
 - name: Prerequisites (2)
