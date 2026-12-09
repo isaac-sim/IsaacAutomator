@@ -1,4 +1,9 @@
 
+locals {
+  # NCv6 (RTX PRO 6000 Blackwell) VMs run only Generation 2 images
+  gen2 = length(regexall("_v6$", var.vm_type)) > 0
+}
+
 resource "azurerm_public_ip" "public_ip" {
   name                = "${var.prefix}.public_ip"
   location            = var.rg.location
@@ -45,8 +50,8 @@ resource "azurerm_linux_virtual_machine" "vm_from_scratch" {
   source_image_reference {
     publisher = "Canonical"
     offer     = "0001-com-ubuntu-server-jammy"
-    sku       = "22_04-lts"
-    version   = "22.04.202405140"
+    sku       = local.gen2 ? "22_04-lts-gen2" : "22_04-lts"
+    version   = local.gen2 ? "latest" : "22.04.202405140"
   }
 
   computer_name                   = "isaac-workstation"
