@@ -521,7 +521,7 @@ or give the repository and the ref together:
 
 The same applies to `--isaaclab` / `--isaaclab-git-repo` and `--isaaclab-arena` /
 `--isaaclab-arena-git-repo`, and to the `image-*` commands. If the ref is omitted
-(`--isaacsim <repo url>`), the newest release in that repository is used.
+(`--isaacsim <repo url>`), the newest stable release in that repository is used.
 
 The repository and ref are checked before anything is provisioned. If that check cannot reach or
 authenticate to the repository it fails immediately, saying so - it never stops to ask for a password.
