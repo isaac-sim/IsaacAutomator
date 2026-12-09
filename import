@@ -273,8 +273,8 @@ def _aws_create_tfvars(prefix, deployment_name, region, resources, debug=False):
         if res.returncode == 0:
             ports = json.loads(res.stdout.decode().strip() or "[]")
             # known ports: 22 (ssh), 21118 (rustdesk), 4000 (nomachine, before
-            # v5.0.0), 5900 (vnc), 6080 (novnc)
-            known_ports = {22, 21118, 4000, 5900, 6080, None}
+            # v5.0.0), 5900 (vnc), 6080 (novnc), 8211/47995/49000/49100 (webrtc)
+            known_ports = {22, 21118, 4000, 5900, 6080, 8211, 47995, 49000, 49100, None}
             for port in ports:
                 if port not in known_ports:
                     tfvars["ssh_port"] = port
