@@ -45,7 +45,7 @@ you left them off. (You can still pass explicit versions to pin them.)
 
 Two ways:
 
-- **Interactive:** connect via the desktop (NoMachine or noVNC) and double-click the demo shortcut on the
+- **Interactive:** connect via the desktop (RustDesk or noVNC) and double-click the demo shortcut on the
   desktop (e.g. "Quadruped Locomotion RL Demo"). It opens a terminal and starts the run.
 - **Over SSH (headless-friendly):** run the launcher script on the workstation's display:
 
@@ -60,7 +60,7 @@ The quadruped demo prints live RSL-RL training output (per-iteration reward and 
 ## 3. Watch it
 
 The 3D viewport renders through Omniverse Kit's Vulkan surface, which **noVNC does not capture** - over noVNC
-you will see the desktop but usually a blank viewport. To watch the live robots, connect with **NoMachine**
+you will see the desktop but usually a blank viewport. To watch the live robots, connect with **RustDesk**
 (see `connect-workstation.skill.md`).
 
 To get a rendered file without a display, run the underlying Isaac Lab script with video recording instead of

@@ -14,8 +14,22 @@
 # limitations under the License.
 # endregion
 
-- name: Restart NX server
-  service: >
-    name=nxserver
-    state=restarted
-  listen: nx_restart
+---
+# RustDesk (https://rustdesk.com) replaces NoMachine, which has had no free
+# edition since version 10. Clients connect straight to the VM's IP (direct IP
+# access, port 21118) with the VNC password: see rustdesk-config.yml.
+
+- name: Install RustDesk
+  apt:
+    deb: "{{ rustdesk_deb_url }}"
+    state: present
+  register: rustdesk_install
+  until: rustdesk_install is succeeded
+  retries: 3
+  delay: 10
+
+- name: Start RustDesk
+  systemd:
+    name: rustdesk
+    enabled: yes
+    state: started

@@ -272,8 +272,9 @@ def _aws_create_tfvars(prefix, deployment_name, region, resources, debug=False):
         )
         if res.returncode == 0:
             ports = json.loads(res.stdout.decode().strip() or "[]")
-            # known ports: 22 (ssh), 4000 (nomachine), 5900 (vnc), 6080 (novnc)
-            known_ports = {22, 4000, 5900, 6080, None}
+            # known ports: 22 (ssh), 21118 (rustdesk), 4000 (nomachine, before
+            # v5.0.0), 5900 (vnc), 6080 (novnc)
+            known_ports = {22, 21118, 4000, 5900, 6080, None}
             for port in ports:
                 if port not in known_ports:
                     tfvars["ssh_port"] = port
@@ -771,6 +772,7 @@ def _gcp_find_resources(prefix, deployment_name, project, zone, debug=False):
     firewall_suffixes = [
         "fwrules-egress",
         "fwrules-ssh",
+        "fwrules-rustdesk",
         "fwrules-nomachine",
         "fwrules-vnc",
         "fwrules-novnc",
@@ -788,6 +790,10 @@ def _gcp_find_resources(prefix, deployment_name, project, zone, debug=False):
         )
         if res.returncode == 0:
             resources["firewalls"][suffix] = fw_name
+
+    # both go to the one rustdesk address; a deployment has one or the other
+    if "fwrules-rustdesk" in resources["firewalls"]:
+        resources["firewalls"].pop("fwrules-nomachine", None)
 
     return resources
 
@@ -863,7 +869,9 @@ def _gcp_import_deployment(
     fw_addr_map = {
         "fwrules-egress": "google_compute_firewall.egress",
         "fwrules-ssh": "google_compute_firewall.ssh",
-        "fwrules-nomachine": "google_compute_firewall.nomachine",
+        "fwrules-rustdesk": "google_compute_firewall.rustdesk",
+        # before v5.0.0: the next apply replaces it with the rustdesk rule
+        "fwrules-nomachine": "google_compute_firewall.rustdesk",
         "fwrules-vnc": "google_compute_firewall.vnc",
         "fwrules-novnc": "google_compute_firewall.novnc",
         "fwrules-ssh-custom": "google_compute_firewall.ssh_custom",
@@ -1011,7 +1019,6 @@ def _create_info_txt(deployment_name, ip, debug=False):
     """Create info.txt with connection instructions."""
 
     state_dir = f"{config['state_dir']}/{deployment_name}"
-    user = config["default_ssh_user"]
     banner = f"* Isaac Workstation is deployed at {ip} *"
 
     instructions = f"""{'*' * len(banner)}
@@ -1026,15 +1033,9 @@ def _create_info_txt(deployment_name, ip, debug=False):
 
 ./novnc {deployment_name}
 
-* To connect via NoMachine:
+* To connect via RustDesk (best for the live 3D viewport):
 
-0. Download NoMachine client at https://downloads.nomachine.com/, install and launch it.
-1. Click "Add" button.
-2. Enter Host: "{ip}".
-3. In "Configuration" > "Use key-based authentication with a key you provide",
-   select file "state/{deployment_name}/key.pem".
-4. Click "Connect" button.
-5. Enter "{user}" as a username when prompted.
+./rustdesk {deployment_name}
 """
 
     Path(f"{state_dir}/info.txt").write_text(instructions)

@@ -98,8 +98,8 @@ prints connection info (also saved to `state/<name>/info.txt`).
 
 - **noVNC (browser, 2D desktop):** `./novnc <name>` prints a URL on port 6080. Good for the desktop, files,
   and launching apps.
-- **NoMachine (live 3D viewport):** connect a NoMachine client to the VM's public IP, key-based auth with
-  `state/<name>/key.pem`, user `ubuntu`. **Use this to watch the live Isaac Sim/Lab 3D viewport** - Omniverse
+- **RustDesk (live 3D viewport):** `./rustdesk <name>` prints the VM's address and password; enter them in the
+  RustDesk client (https://rustdesk.com/download). **Use this to watch the live Isaac Sim/Lab 3D viewport** - Omniverse
   Kit renders through a Vulkan surface that noVNC does not capture, so noVNC shows the desktop but usually not
   the rendered 3D.
 - **SSH (shell):** `./ssh <name>` for logs, launching commands, or recording viewport video headlessly.
@@ -169,7 +169,7 @@ image exists.
 
 ## Troubleshooting
 
-- **Blank viewport over noVNC:** expected (Vulkan, see Connect) - use NoMachine, or record headlessly with the
+- **Blank viewport over noVNC:** expected (Vulkan, see Connect) - use RustDesk, or record headlessly with the
   app's own video recorder.
 - **A command hangs:** an unanswered interactive prompt; pass all required options and avoid `--existing ask`.
 - **`cannot attach stdin to a TTY-enabled container`:** call the container directly (see Prerequisites)

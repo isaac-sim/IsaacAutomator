@@ -62,6 +62,7 @@
 - name: Autorun
   import_tasks: autorun.yml
 
-- name: Restart NX server
-  meta: noop
-  notify: nx_restart
+- name: RustDesk settings
+  import_role:
+    name: remote-desktop
+    tasks_from: rustdesk-config

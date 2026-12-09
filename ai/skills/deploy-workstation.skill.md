@@ -102,7 +102,7 @@ headers, `fatal:` / `Error`, and the final `PLAY RECAP`) rather than waiting bli
 ## 6. After deploy
 
 The command prints (and saves to `state/<name>/info.txt`) the public IP and how to connect via SSH, noVNC,
-and NoMachine. Next:
+and RustDesk. Next:
 
 - Connect: `connect-workstation.skill.md`.
 - Run a demo: `run-demos.skill.md`.

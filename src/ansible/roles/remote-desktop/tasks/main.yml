@@ -15,10 +15,6 @@
 # endregion
 
 ---
-# check if we need to skip stuff
-- name: Check installed services
-  service_facts:
-
 - name: Prerequisites (1)
   apt:
     name:
@@ -58,11 +54,10 @@
 - name: VNC server
   import_tasks: vnc.yml
 
-# NoMachine
-
-- name: NoMachine server
-  import_tasks: nomachine.yml
-  when: "'nxserver.service' not in ansible_facts.services"
+# RustDesk (its settings need the desktop session: rustdesk-config.yml runs
+# after the reboot)
+- name: RustDesk server
+  import_tasks: rustdesk.yml
 
 # NoVNC
 - name: NoVNC server

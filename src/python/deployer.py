@@ -611,7 +611,6 @@ class Deployer:
 
         dn = self.params["deployment_name"]
         ip = self.tf_output("isaac_workstation_ip")
-        user = self.config["default_ssh_user"]
         banner = f"* Isaac Workstation is deployed at {ip} *"
 
         instructions = f"""{'*' * len(banner)}
@@ -626,15 +625,9 @@ class Deployer:
 
 ./novnc {dn}
 
-* To connect via NoMachine:
+* To connect via RustDesk (best for the live 3D viewport):
 
-0. Download NoMachine client at https://downloads.nomachine.com/, install and launch it.
-1. Click "Add" button.
-2. Enter Host: "{ip}".
-3. In "Configuration" > "Use key-based authentication with a key you provide",
-   select file "state/{dn}/key.pem".
-4. Click "Connect" button.
-5. Enter "{user}" as a username when prompted.
+./rustdesk {dn}
 """
 
         if extra_text:

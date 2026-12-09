@@ -45,6 +45,11 @@ class Test_IsaacSimBuildRunsInTheBackground(unittest.TestCase):
         self.assertLess(steps.index("Wait for the Isaac Sim build"), steps.index("Reboot if needed"))
         self.assertLess(steps.index("Reboot if needed"), steps.index("Finish the Isaac Sim install"))
 
+    def test_rustdesk_settings_wait_for_the_desktop_session(self):
+        # RustDesk takes settings through its server in the desktop session, up after the reboot
+        steps = [t.get("name") for t in _tasks(_ROLES / "isaac-workstation" / "tasks" / "main.yml")]
+        self.assertLess(steps.index("Reboot if needed"), steps.index("RustDesk settings"))
+
     def test_flush_runs_for_every_tag(self):
         flush = next(t for t in _tasks(_ROLES / "isaac-workstation" / "tasks" / "main.yml")
                      if t.get("meta") == "flush_handlers")

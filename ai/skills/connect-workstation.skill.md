@@ -1,14 +1,14 @@
 ---
 name: connect-workstation
-triggers: ["connect to the workstation", "open novnc", "ssh into the rig", "use nomachine", "how do I see the desktop"]
-summary: Connect to a deployed Isaac Workstation via noVNC (browser), NoMachine (3D), or SSH (shell).
+triggers: ["connect to the workstation", "open novnc", "ssh into the rig", "use rustdesk", "use nomachine", "how do I see the desktop"]
+summary: Connect to a deployed Isaac Workstation via noVNC (browser), RustDesk (3D), or SSH (shell).
 ---
 
 # connect-workstation <!-- omit in toc -->
 
 - [Pick the right method](#pick-the-right-method)
 - [noVNC (browser desktop)](#novnc-browser-desktop)
-- [NoMachine (live 3D viewport)](#nomachine-live-3d-viewport)
+- [RustDesk (live 3D viewport)](#rustdesk-live-3d-viewport)
 - [SSH (shell)](#ssh-shell)
 
 You need a deployed, running workstation (see `deploy-workstation.skill.md`; resume a stopped one with
@@ -19,11 +19,11 @@ You need a deployed, running workstation (see `deploy-workstation.skill.md`; res
 | Want to... | Use |
 |---|---|
 | Click around the desktop, launch apps, open a terminal | noVNC |
-| Watch the live Isaac Sim / Isaac Lab 3D viewport (rendered robots) | NoMachine |
+| Watch the live Isaac Sim / Isaac Lab 3D viewport (rendered robots) | RustDesk |
 | Run commands, read logs, launch a demo headlessly | SSH |
 
 The 3D viewport is the key distinction: Omniverse Kit renders via a Vulkan surface that noVNC does **not**
-capture, so the live 3D shows under NoMachine, not noVNC.
+capture, so the live 3D shows under RustDesk, not noVNC.
 
 ## noVNC (browser desktop)
 
@@ -37,14 +37,22 @@ This prints a URL of the form
 (`--vnc-password`, or the random value saved in `state/<name>/meta.json`). noVNC requires port 6080 to be
 reachable from your IP - deploy with `--ingress-cidrs myip` so it is.
 
-## NoMachine (live 3D viewport)
+## RustDesk (live 3D viewport)
 
-1. Install the NoMachine client from https://downloads.nomachine.com/ and launch it.
-2. Add a connection to **Host** = the workstation public IP.
-3. Use key-based auth with the private key at `state/<name>/key.pem`.
-4. Connect and log in as the SSH user (default `ubuntu`).
+```sh
+./rustdesk <name>
+```
 
-NoMachine is GPU/Vulkan-aware, so this is what to use when you actually need to see rendered output.
+1. Install the RustDesk client from https://rustdesk.com/download and launch it.
+2. Enter the address `./rustdesk` printed (the workstation public IP) under **Control Remote Desktop** and
+   click **Connect**.
+3. Enter the password it printed: the VNC password (`--vnc-password`, or the random value saved in
+   `state/<name>/meta.json`).
+
+RustDesk connects straight to the IP (port 21118, open to `--ingress-cidrs`), not through RustDesk's public
+servers. It captures the whole screen, 3D viewport included, so this is what to use when you actually need to
+see rendered output. Workstations deployed before v5.0.0 have NoMachine instead (it has had no free edition
+since NoMachine 10).
 
 ## SSH (shell)
 

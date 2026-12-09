@@ -15,9 +15,7 @@
 # endregion
 ---
 vnc_password: empty
-nomachine_version: "9.5.7_2"
-nomachine_deb_path: /tmp/nomachine.deb
-nomachine_deb_url: "https://web9001.nomachine.com/download/9.5/Linux/nomachine\
-  _{{ nomachine_version }}_amd64.deb"
-nomachine_deb_mirror_url: "https://web9001.nomachine.com/download/9.5/Linux/nom\
-  achine_{{ nomachine_version }}_amd64.deb"
+# @see https://github.com/rustdesk/rustdesk/releases for new versions
+rustdesk_version: "1.5.5"
+rustdesk_deb_url: "https://github.com/rustdesk/rustdesk/releases/download/\
+  {{ rustdesk_version }}/rustdesk-{{ rustdesk_version }}-x86_64.deb"

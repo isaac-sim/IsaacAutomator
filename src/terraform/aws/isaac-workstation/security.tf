@@ -15,17 +15,11 @@ resource "aws_security_group" "sg" {
     cidr_blocks = var.ingress_cidrs
   }
 
-  # nomachine
+  # rustdesk (direct ip access)
   ingress {
-    from_port   = 4000
-    to_port     = 4000
+    from_port   = 21118
+    to_port     = 21118
     protocol    = "tcp"
-    cidr_blocks = var.ingress_cidrs
-  }
-  ingress {
-    from_port   = 4000
-    to_port     = 4000
-    protocol    = "udp"
     cidr_blocks = var.ingress_cidrs
   }
 
