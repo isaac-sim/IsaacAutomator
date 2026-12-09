@@ -54,9 +54,16 @@
   register: isaacsim_current_commit
   changed_when: false
 
+# Older runs could write the build tag after a failed build, so also rebuild
+# when the release folder is missing.
+- name: Check for an existing Isaac Sim build
+  stat:
+    path: "{{ isaacsim_source_dir }}/_build/linux-x86_64/release"
+  register: isaacsim_release_dir
+
 - name: Detect if Isaac Sim build is needed
   set_fact:
-    isaacsim_build_needed: "{{ (isaacsim_build_tag.stdout | trim) != isaacsim_current_commit.stdout }}"
+    isaacsim_build_needed: "{{ (isaacsim_build_tag.stdout | trim) != isaacsim_current_commit.stdout or not isaacsim_release_dir.stat.exists }}"
 
 - name: Debug isaacsim_build_needed flag
   debug:
