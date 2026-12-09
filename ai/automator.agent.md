@@ -69,7 +69,7 @@ double-click shortcuts on the desktop.
 ```
 ./build                      # once
   -> deploy-workstation       # ./deploy-<cloud> ... (creates infra + installs apps/demos)
-     -> connect-workstation   # ./novnc / ./ssh / NoMachine
+     -> connect-workstation   # ./novnc / ./ssh / ./rustdesk
         -> run-demos          # launch a demo on the desktop
         -> transfer-data      # ./upload / ./download
      -> manage-lifecycle      # ./stop (idle) / ./start (resume) / ./repair
@@ -100,7 +100,7 @@ Open the matching file in `skills/` and follow it. Each is a self-contained oper
 |---|---|
 | `skills/deploy-workstation.skill.md` | Deploy a new Isaac Workstation to AWS / GCP / Azure / Alibaba, with the apps (and demos) you want. |
 | `skills/run-demos.skill.md` | List and launch the out-of-the-box demos (e.g. quadruped locomotion RL). |
-| `skills/connect-workstation.skill.md` | Connect via noVNC (browser), NoMachine (best for 3D), or SSH. |
+| `skills/connect-workstation.skill.md` | Connect via noVNC (browser), RustDesk (best for 3D), or SSH. |
 | `skills/manage-lifecycle.skill.md` | Check status, stop/start to control cost, repair, and destroy. |
 | `skills/transfer-data.skill.md` | Upload inputs, download results, and set an autorun script. |
 | `skills/troubleshoot.skill.md` | Diagnose the common failure modes (blank viewport, driver mismatch, hung prompts, ...). |
@@ -113,8 +113,9 @@ This matters because it is the most common point of confusion:
   terminal. It generally does **not** show the live Isaac Sim 3D viewport, because Omniverse Kit renders
   through a Vulkan surface that the VNC server does not capture. The window is there and running, but the
   viewport area can look empty.
-- **NoMachine** (native client) is **GPU/Vulkan-aware** and is the reliable way to watch the live Isaac Sim /
-  Isaac Lab 3D viewport. Use it when you actually need to see rendered robots.
+- **RustDesk** (native client, `./rustdesk <name>` for the address and password) captures the whole screen,
+  3D viewport included, and is the reliable way to watch the live Isaac Sim / Isaac Lab 3D viewport. Use it
+  when you actually need to see rendered robots.
 - **SSH** (`./ssh <name>`) is for the shell: logs, launching commands, recording video headlessly.
 - To capture rendered output programmatically (no display), use the app's own recorder (e.g. Isaac Lab's
   `--video`) rather than screenshotting noVNC.

@@ -14,11 +14,11 @@
     "id": "isaac-automator-positive-002",
     "question": "I deployed an Isaac workstation. How do I connect so I can actually see the Isaac Sim 3D viewport?",
     "expected_skill": "isaac-automator",
-    "ground_truth": "The agent loads the isaac-automator skill and explains that the live 3D viewport is best viewed over NoMachine (key-based auth with state/<name>/key.pem, user ubuntu), because noVNC shows the 2D desktop but does not capture Omniverse Kit's Vulkan-rendered viewport. It mentions ./novnc for the desktop and ./ssh for a shell.",
+    "ground_truth": "The agent loads the isaac-automator skill and explains that the live 3D viewport is best viewed over RustDesk (./rustdesk <name> prints the VM's address and password for the RustDesk client), because noVNC shows the 2D desktop but does not capture Omniverse Kit's Vulkan-rendered viewport. It mentions ./novnc for the desktop and ./ssh for a shell.",
     "expected_behavior": [
       "The agent read isaac-automator/SKILL.md before acting",
-      "The agent recommended NoMachine for the live 3D viewport and explained the noVNC/Vulkan limitation",
-      "The agent gave the connection details (public IP, state/<name>/key.pem, user ubuntu)"
+      "The agent recommended RustDesk for the live 3D viewport and explained the noVNC/Vulkan limitation",
+      "The agent gave the connection details (./rustdesk <name>: the public IP and the password)"
     ]
   },
   {

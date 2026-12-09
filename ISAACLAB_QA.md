@@ -5,6 +5,6 @@
 ```sh
 ./deploy-aws --isaaclab-private-git="github.com/isaac-sim/IsaacLabPrivate.git"
 ```
-3. Connect to an instance with NoMachine or noVNC.
+3. Connect to an instance with RustDesk or noVNC.
 4. Click on "Isaac Lab" desktop icon.
 5. Try running samples and tests from the opened console.

@@ -308,22 +308,20 @@ class Verifier:
             "systemd services", PASS, ", ".join(f"{n}=active" for n in required)
         )
 
-    def check_nxserver(self) -> CheckResult:
-        # NoMachine is installed only if not already present in the image
-        # (remote-desktop/tasks/main.yml). Treat as best-effort: PASS if
-        # active, SKIP if the unit is unknown, FAIL only if it's a known
-        # unit that's inactive/failed.
-        r = self.run_remote("systemctl is-active nxserver 2>&1 || true")
-        state = r.stdout.strip().splitlines()[0] if r.stdout.strip() else ""
-        if state == "active":
-            return CheckResult("nxserver (NoMachine)", PASS, "active")
-        if state in ("unknown", "inactive") and "could not be found" not in r.stdout.lower():
-            # unit known but not active
-            return CheckResult(
-                "nxserver (NoMachine)", FAIL, f"state={state}"
-            )
+    def check_rustdesk(self) -> CheckResult:
+        # remote-desktop/tasks/rustdesk.yml installs it; rustdesk-config.yml turns
+        # on direct IP access, port 21118
+        r = self.run_remote(
+            "systemctl is-active rustdesk 2>&1 || true; "
+            "ss -Hltn 'sport = :21118' | grep -c LISTEN || true"
+        )
+        lines = r.stdout.strip().splitlines()
+        state = lines[0] if lines else ""
+        listening = len(lines) > 1 and lines[1].strip() not in ("", "0")
+        if state == "active" and listening:
+            return CheckResult("rustdesk", PASS, "active, listening on 21118")
         return CheckResult(
-            "nxserver (NoMachine)", SKIP, f"unit not present (state={state!r})"
+            "rustdesk", FAIL, f"state={state!r}, listening on 21118: {listening}"
         )
 
     # ----- driver -----
@@ -333,7 +331,7 @@ class Verifier:
             self.check_ssh,
             self.check_gpu,
             self.check_services,
-            self.check_nxserver,
+            self.check_rustdesk,
             self.check_isaacsim,
             self.check_isaaclab,
             self.check_isaaclab_arena,

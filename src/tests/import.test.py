@@ -79,6 +79,33 @@ class Test_AwsImportDeployment(unittest.TestCase):
             self.assertTrue(self._import_command(calls, addr).endswith(f"'{rid}'"))
 
 
+class Test_AwsCustomSshPort(unittest.TestCase):
+    """The SSH port is the one security group port Isaac Automator does not open itself."""
+
+    def _ssh_port(self, ports):
+        def fake_shell_command(command, *a, **kw):
+            res = mock.Mock()
+            res.returncode = 0
+            res.stdout = (str(ports) if "FromPort" in command else "[]").encode()
+            return res
+
+        with mock.patch.object(import_script, "shell_command", fake_shell_command), \
+                mock.patch.object(import_script, "_write_tfvars"), \
+                mock.patch.object(import_script.os, "makedirs"):
+            tfvars = import_script._aws_create_tfvars(
+                "isaacautomator", "dn", "us-east-1", {"security_group": "sg-0123"}
+            )
+        return tfvars["ssh_port"]
+
+    def test_known_ports_are_not_the_ssh_port(self):
+        # v5.0.0 (rustdesk) and earlier (nomachine) deployments, with the webrtc ports
+        self.assertEqual(self._ssh_port([22, 21118, 5900, 6080, 8211, 47995, 47995, 49000, 49000, 49100]), 22)
+        self.assertEqual(self._ssh_port([22, 4000, 4000, 5900, 6080, 8211, 47995, 49000, 49100]), 22)
+
+    def test_custom_ssh_port(self):
+        self.assertEqual(self._ssh_port([2222, 21118, 5900, 6080, 8211]), 2222)
+
+
 class Test_NoPrivateKeyImport(unittest.TestCase):
     """tls_private_key cannot be imported, and trying it echoed a private key."""
 

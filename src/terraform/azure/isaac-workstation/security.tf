@@ -16,13 +16,13 @@ resource "azurerm_network_security_group" "sg" {
   }
 
   security_rule {
-    name                       = "NoMachine"
+    name                       = "RustDesk"
     priority                   = 102
     direction                  = "Inbound"
     access                     = "Allow"
-    protocol                   = "*"
+    protocol                   = "Tcp"
     source_port_range          = "*"
-    destination_port_ranges    = ["4000"]
+    destination_port_ranges    = ["21118"]
     source_address_prefix      = "*"
     destination_address_prefix = "*"
   }

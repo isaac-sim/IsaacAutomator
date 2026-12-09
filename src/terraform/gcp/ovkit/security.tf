@@ -36,19 +36,14 @@ resource "google_compute_firewall" "ssh" {
   source_ranges = var.ingress_cidrs
 }
 
-# nomachine
-resource "google_compute_firewall" "nomachine" {
-  name    = "${var.prefix}-fwrules-nomachine"
+# rustdesk (direct ip access)
+resource "google_compute_firewall" "rustdesk" {
+  name    = "${var.prefix}-fwrules-rustdesk"
   network = google_compute_network.default.self_link
 
   allow {
-    protocol = "udp"
-    ports    = ["4000"]
-  }
-
-  allow {
     protocol = "tcp"
-    ports    = ["4000"]
+    ports    = ["21118"]
   }
 
   source_ranges = var.ingress_cidrs

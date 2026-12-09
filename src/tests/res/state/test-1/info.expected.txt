@@ -10,12 +10,6 @@
 
 ./novnc test-1
 
-* To connect via NoMachine:
+* To connect via RustDesk (best for the live 3D viewport):
 
-0. Download NoMachine client at https://downloads.nomachine.com/, install and launch it.
-1. Click "Add" button.
-2. Enter Host: "".
-3. In "Configuration" > "Use key-based authentication with a key you provide",
-   select file "state/test-1/key.pem".
-4. Click "Connect" button.
-5. Enter "ubuntu" as a username when prompted.
+./rustdesk test-1

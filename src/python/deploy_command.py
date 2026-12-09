@@ -937,7 +937,7 @@ class DeployCommand(click.core.Command):
             click.core.Option(
                 ("--vnc-password",),
                 default=lambda: pwgen(10),
-                help="Password for VNC access to DRIVE Sim/Isaac Sim/etc.",
+                help="Password for the remote desktop: VNC, noVNC and RustDesk.",
                 show_default="<randomly generated>",
             ),
         )

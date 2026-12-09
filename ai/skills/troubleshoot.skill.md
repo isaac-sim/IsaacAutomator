@@ -20,7 +20,7 @@ summary: Diagnose and fix the common Isaac Automator failure modes from the oper
 Expected, not a bug. Omniverse Kit renders the 3D viewport through a Vulkan surface that the VNC server does
 not capture, so noVNC shows the desktop but an empty viewport. To see rendered output:
 
-- Connect with **NoMachine** (GPU/Vulkan-aware) - see `connect-workstation.skill.md`; or
+- Connect with **RustDesk** (`./rustdesk <name>`) - see `connect-workstation.skill.md`; or
 - Record the viewport headlessly with the app's own recorder (Isaac Lab `--video --enable_cameras`), then
   download the file.
 

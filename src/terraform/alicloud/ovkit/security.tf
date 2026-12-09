@@ -39,15 +39,15 @@ resource "alicloud_security_group_rule" "allow_ping" {
   cidr_ip           = "0.0.0.0/0"
 }
 
-# security rule for nomachine
-resource "alicloud_security_group_rule" "allow_nomachine" {
+# security rule for rustdesk (direct ip access)
+resource "alicloud_security_group_rule" "allow_rustdesk" {
   priority          = 4
   security_group_id = alicloud_security_group.default.id
   type              = "ingress"
   ip_protocol       = "tcp"
   nic_type          = "intranet"
   policy            = "accept"
-  port_range        = "4000/4000"
+  port_range        = "21118/21118"
   cidr_ip           = "0.0.0.0/0"
 }
 

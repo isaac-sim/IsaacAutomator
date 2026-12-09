@@ -22,9 +22,9 @@ Two pieces, layered:
 3. **systemd services** - `x11vnc-ubuntu`, `novnc`, `docker` are all
    `active`. Service names come from the Ansible roles
    (`remote-desktop/tasks/{vnc,novnc}.yml`, `system/tasks/docker.yml`).
-4. **nxserver (NoMachine)** - best-effort `active` check. SKIPped when the
-   unit is not present (NoMachine is only installed when absent from the
-   image; see `remote-desktop/tasks/main.yml`).
+4. **rustdesk** - the `rustdesk` service is `active` and listens on port
+   21118 for direct IP access (`remote-desktop/tasks/rustdesk.yml` and
+   `rustdesk-config.yml`).
 5. **Isaac Sim install** - `~/IsaacSim-source/.build-tag` exists and
    matches `git rev-parse HEAD` inside that dir, and `~/IsaacSim` is a
    symlink to `_build/linux-x86_64/release`. SKIPped when the deployment
@@ -129,5 +129,5 @@ is shared, and tag-filtered queries will see siblings if names collide.
   headless `isaac-sim.sh --no-window` smoke is straightforward but adds
   ~2-3 min/run.
 - It does not exercise Azure, GCP, or Alibaba Cloud. AWS only.
-- It does not test upload/autorun, NoMachine GUI login, or noVNC
+- It does not test upload/autorun, a RustDesk client login, or noVNC
   browser-side rendering.

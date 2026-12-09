@@ -1,0 +1,56 @@
+# region copyright
+# Copyright 2023-2026 NVIDIA Corporation
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+# endregion
+
+---
+# RustDesk takes its settings through its server in the desktop session, which
+# the rustdesk service starts once the session is up (after the reboot).
+
+- name: RustDesk / Wait for its server in the desktop session
+  command: pgrep -u {{ ansible_user }} -f "rustdesk --server"
+  register: rustdesk_server
+  until: rustdesk_server.rc == 0
+  retries: 60
+  delay: 5
+  changed_when: false
+
+# direct IP access on port 21118, the VNC password only, and no public ID
+# server: only the addresses the firewall lets in can reach it, as with VNC
+- name: RustDesk / Settings
+  command: rustdesk --option {{ item.key }} {{ item.value }}
+  loop:
+    - { key: direct-server, value: "Y" }
+    - { key: verification-method, value: use-permanent-password }
+    - { key: approve-mode, value: password }
+    - { key: custom-rendezvous-server, value: 127.0.0.1 }
+
+- name: RustDesk / Check the settings
+  command: rustdesk --option direct-server
+  register: rustdesk_direct
+  changed_when: false
+  failed_when: rustdesk_direct.stdout | trim != "Y"
+
+- name: RustDesk / Set the password
+  command: rustdesk --password {{ vnc_password | quote }}
+  register: rustdesk_password
+  failed_when: "'Done!' not in rustdesk_password.stdout"
+  no_log: true
+  tags:
+    - skip_in_image
+
+- name: RustDesk / Wait for direct IP access on port 21118
+  wait_for:
+    port: 21118
+    timeout: 60

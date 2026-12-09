@@ -26,7 +26,7 @@ The full procedures are in `ai/skills/`; this is the orientation.
    commands that run inside the `isaac_automator` Docker image. Run them from the repo root.
 3. **Deploy:** `./deploy-<cloud>` with options; e.g. install Isaac Lab and a demo in one shot. See
    `ai/skills/deploy-workstation.skill.md`.
-4. **Connect:** `./novnc <name>` (2D desktop), NoMachine (live 3D viewport), or `./ssh <name>` (shell). See
+4. **Connect:** `./novnc <name>` (2D desktop), `./rustdesk <name>` (RustDesk, live 3D viewport), or `./ssh <name>` (shell). See
    `ai/skills/connect-workstation.skill.md`.
 5. **Control cost / clean up:** `./stop <name>`, `./start <name>`, and `./destroy <name> --yes`. See
    `ai/skills/manage-lifecycle.skill.md`.
@@ -44,7 +44,7 @@ The full procedures are in `ai/skills/`; this is the orientation.
 - **Never print, paste, or commit credentials.** Pass them via environment variables (e.g.
   `AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY`) and reference them by name only.
 - **Viewport over remote desktop:** noVNC shows the 2D desktop but generally not the live Isaac Sim 3D
-  viewport (Omniverse Kit renders via a Vulkan surface VNC does not capture). Use **NoMachine** for live 3D,
+  viewport (Omniverse Kit renders via a Vulkan surface VNC does not capture). Use **RustDesk** for live 3D,
   or capture rendered output headlessly with the app's own recorder. Details in
   `ai/skills/connect-workstation.skill.md` and `ai/skills/troubleshoot.skill.md`.
 

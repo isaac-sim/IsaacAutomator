@@ -50,6 +50,7 @@ The result is a fully configured deployed Isaac Workstation — a remote desktop
 ./run                         # enter the container
 ./deploy-aws                  # deploy an Isaac Workstation (follow the prompts)
 ./novnc <deployment-name>     # open the remote desktop in your browser
+./rustdesk <deployment-name>  # address and password for the RustDesk client
 ./destroy <deployment-name>   # tear down the deployment when done
 ./import --cloud aws ...      # import existing cloud resources into state
 ```
@@ -480,7 +481,7 @@ Deployed Isaac Workstation can be accessed via:
 
 - SSH
 - noVNC (browser-based VNC client)
-- NoMachine (remote desktop client)
+- RustDesk (remote desktop client, best for the live 3D viewport)
 
 Look for the connection instructions at the end of the deployment command output. Additionally, this information is saved in the `state/<deployment-name>/info.txt` file.
 
@@ -490,9 +491,11 @@ Use `./ssh <deployment-name>` to connect to the deployed instance via SSH.
 
 Use `./novnc <deployment-name>` to open the noVNC web client for the deployed instance.
 
+Use `./rustdesk <deployment-name>` to get the address and password for the [RustDesk](https://rustdesk.com/download) client: enter the address under "Control Remote Desktop", click "Connect", then enter the password. RustDesk connects straight to the instance's IP address (port 21118, open to `--ingress-cidrs` like the other ports), not through RustDesk's public servers. It replaced NoMachine in v5.0.0, as NoMachine no longer has a free edition.
+
 ### Running Applications
 
-To use the installed applications, connect to the deployed Isaac Workstation using noVNC or NoMachine. You can find the connection instructions at the end of the deployment command output. Additionally, this information is saved in the `state/<deployment-name>/info.txt` file.
+To use the installed applications, connect to the deployed Isaac Workstation using noVNC or RustDesk. You can find the connection instructions at the end of the deployment command output. Additionally, this information is saved in the `state/<deployment-name>/info.txt` file.
 
 #### Isaac Sim
 
