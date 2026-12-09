@@ -3,6 +3,7 @@
 import io
 import json
 import os
+import tempfile
 import unittest
 from contextlib import redirect_stdout
 from unittest import mock
@@ -202,6 +203,16 @@ class Test_SecretsNotEchoed(unittest.TestCase):
         # The generic runner must be invoked with verbose disabled so it does
         # not echo the command (which contains the secret value).
         self.assertFalse(mock_shell.call_args.kwargs.get("verbose", False))
+
+    @mock.patch("src.python.aws.shell_command")
+    def test_aws_cli_set_creates_the_state_dir(self, mock_shell):
+        # ~/.aws links to state/.aws/; on a fresh clone it must exist first
+        mock_shell.return_value = _FakeResult()
+        with tempfile.TemporaryDirectory() as tmp:
+            state_aws = os.path.join(tmp, "state", ".aws")
+            with mock.patch("src.python.aws.AWS_STATE_DIR", state_aws):
+                aws_cli_set("region", "us-east-2")
+            self.assertTrue(os.path.isdir(state_aws))
 
     @mock.patch("src.python.aws.aws_cli_set")
     @mock.patch("src.python.aws.shell_command")

@@ -104,6 +104,9 @@ def aws_cli_set(key, value, verbose=False):
     """
     if verbose:
         click.echo(colorize_info(f"* Running `aws configure set {key} <hidden>`..."))
+    # ~/.aws links to state/.aws/, which a fresh clone does not have until the
+    # first SSO login; credentials from env vars would otherwise fail here
+    Path(AWS_STATE_DIR).mkdir(parents=True, exist_ok=True)
     shell_command(
         f"aws configure set {key} '{value}'",
         verbose=False,
