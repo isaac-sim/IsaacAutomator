@@ -68,6 +68,5 @@
 - name: NoVNC server
   import_tasks: novnc.yml
 
-# do reboots if needed
-- name: Reboot if needed
-  meta: flush_handlers
+# The reboot these steps ask for runs once, after Isaac Sim is built (the
+# build runs in the background meanwhile, and a reboot would end it).

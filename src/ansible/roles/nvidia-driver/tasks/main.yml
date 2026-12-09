@@ -64,16 +64,11 @@
     - on_stop_start
     - skip_in_image
 #
+# The change takes effect at the reboot that runs once, after Isaac Sim is built
 - name: Disable ECC
   shell: nvidia-smi --ecc-config=0
   when: ecc_status.stdout == 'Enabled'
-  tags:
-    - on_stop_start
-    - skip_in_image
-#
-- name: Reboot and wait
-  reboot: post_reboot_delay=5 connect_timeout=3 reboot_timeout=600
-  when: ecc_status.stdout == 'Enabled'
+  notify: reboot
   tags:
     - on_stop_start
     - skip_in_image

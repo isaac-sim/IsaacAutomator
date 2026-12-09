@@ -1,0 +1,38 @@
+# region copyright
+# Copyright 2023-2026 NVIDIA Corporation
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+# endregion
+
+# Waits for the build that install.yml started; nothing may reboot before this.
+- name: Collect the Isaac Sim build
+  when: isaacsim_git_checkpoint != 'no'
+  tags: __isaacsim_source_build
+  block:
+    - name: Wait for the Isaac Sim build
+      async_status:
+        jid: "{{ isaacsim_build_job.ansible_job_id }}"
+      become_user: "{{ ansible_user }}"
+      register: isaacsim_build_result
+      until: isaacsim_build_result.finished
+      retries: 480
+      delay: 15
+      when: isaacsim_build_needed
+
+    - name: Write build tag
+      copy:
+        content: "{{ isaacsim_current_commit.stdout }}"
+        dest: "{{ isaacsim_source_dir }}/.build-tag"
+        owner: "{{ ansible_user }}"
+        group: "{{ ansible_user }}"
+      when: isaacsim_build_needed
