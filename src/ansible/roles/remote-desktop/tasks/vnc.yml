@@ -23,12 +23,12 @@
     - pexpect
 
 - name: Install x11vnc and helper util
-  apt: name={{ item }}
-    update_cache=yes
-    state=latest
-  with_items:
-    - x11vnc
-    - expect
+  apt:
+    name:
+      - x11vnc
+      - expect
+    update_cache: yes
+    state: latest
 
 - name: Add x11vnc systemd config
   template: src=x11vnc-ubuntu.service

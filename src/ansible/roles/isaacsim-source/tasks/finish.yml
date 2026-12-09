@@ -1,0 +1,101 @@
+# region copyright
+# Copyright 2023-2026 NVIDIA Corporation
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+# endregion
+
+# The steps after the build; they run after the reboot.
+- name: Finish the Isaac Sim install
+  when: isaacsim_git_checkpoint != 'no'
+  tags: __isaacsim_source_build
+  block:
+    - name: Set ownership of Isaac Sim directory
+      file:
+        path: "{{ isaacsim_source_dir }}"
+        state: directory
+        owner: "{{ ansible_user }}"
+        group: "{{ ansible_user }}"
+        recurse: true
+      when: isaacsim_build_needed
+
+    - name: Create symlink to Isaac Sim build
+      file:
+        dest: "/home/{{ ansible_user }}/IsaacSim"
+        src: "{{ isaacsim_source_dir }}/_build/linux-x86_64/release"
+        state: link
+        force: yes
+        owner: "{{ ansible_user }}"
+      when: isaacsim_build_needed
+
+    # Isaac Sim's post_install.sh runs install_icon.py, which only writes
+    # ~/.local/share/applications/IsaacSim.desktop when that directory already
+    # exists (and exits 0 regardless). On a fresh headless VM it does not exist,
+    # so create it first; otherwise the icon is silently never produced and the
+    # copy below fails.
+    - name: Ensure user applications directory exists for the Isaac Sim icon
+      file:
+        path: "/home/{{ ansible_user }}/.local/share/applications"
+        state: directory
+        mode: "0755"
+      become_user: "{{ ansible_user }}"
+      when: isaacsim_build_needed
+
+    - name: Run post_install.sh
+      shell: |
+        ./post_install.sh > /tmp/isaacsim-post-install.log 2>&1 || {
+          rc=$?
+          echo "post_install.sh failed (exit $rc). Last lines of /tmp/isaacsim-post-install.log:"
+          tail -n 60 /tmp/isaacsim-post-install.log
+          exit $rc
+        }
+      args:
+        chdir: "/home/{{ ansible_user }}/IsaacSim"
+      become_user: "{{ ansible_user }}"
+      when: isaacsim_build_needed
+
+    - name: Check whether Isaac Sim created its desktop icon
+      stat:
+        path: "/home/{{ ansible_user }}/.local/share/applications/IsaacSim.desktop"
+      register: isaacsim_desktop_icon
+      when: isaacsim_build_needed
+
+    # Pin the active GPU in the launcher. On some cloud GPUs the renderer selects a
+    # device that cannot create a Vulkan swapchain, so the Isaac Sim UI never renders
+    # over the remote desktop (issue #45). Forcing GPU 0 avoids it and is a no-op on
+    # the single-GPU workstations this tool deploys. Idempotent: the anchored regexp
+    # stops matching once the flag is appended.
+    - name: Pin active GPU in the Isaac Sim desktop launcher (issue #45)
+      replace:
+        path: "/home/{{ ansible_user }}/.local/share/applications/IsaacSim.desktop"
+        regexp: '^(Exec=.*isaac-sim\.sh)$'
+        replace: '\1 --/renderer/activeGpu=0'
+      become_user: "{{ ansible_user }}"
+      when: isaacsim_build_needed and isaacsim_desktop_icon.stat.exists | default(false)
+      ignore_errors: true
+
+    # Guarded so a future Isaac Sim change that stops emitting the icon cannot
+    # re-break the playbook; the deploy still succeeds, just without the shortcut.
+    - name: Copy Isaac Sim desktop icon to Desktop
+      copy:
+        src: "/home/{{ ansible_user }}/.local/share/applications/IsaacSim.desktop"
+        dest: "/home/{{ ansible_user }}/Desktop/IsaacSim.desktop"
+        remote_src: yes
+        owner: "{{ ansible_user }}"
+        group: "{{ ansible_user }}"
+        mode: "0755"
+      when: isaacsim_build_needed and isaacsim_desktop_icon.stat.exists | default(false)
+
+    - name: Set launch permissions for Isaac Sim desktop icon
+      shell: gio set "/home/{{ ansible_user }}/Desktop/IsaacSim.desktop" metadata::trusted true
+      become_user: "{{ ansible_user }}"
+      when: isaacsim_build_needed and isaacsim_desktop_icon.stat.exists | default(false)

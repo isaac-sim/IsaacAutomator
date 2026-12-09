@@ -77,45 +77,11 @@
   debug:
     msg: "isaaclab_install_needed: {{ isaaclab_install_needed }} (current: {{ isaaclab_current_commit.stdout }}, tag: {{ isaaclab_install_tag.stdout | default('none', true) }})"
 
-- name: Check if Isaac Sim source directory exists
-  stat:
-    path: "{{ isaacsim_install_dir }}"
-  register: isaacsim_dir_stat
-
-- name: Create symlink to Isaac Sim
-  file:
-    src: "{{ isaacsim_install_dir }}"
-    dest: "{{ isaaclab_dir }}/_isaac_sim"
-    state: link
-    owner: "{{ ansible_user }}"
-    group: "{{ ansible_user }}"
-  when: isaacsim_dir_stat.stat.exists
-
-- name: Warn if Isaac Sim is not available
-  debug:
-    msg: "WARNING: Isaac Sim source directory {{ isaacsim_install_dir }} not found. Skipping _isaac_sim symlink."
-  when: not isaacsim_dir_stat.stat.exists
-
 # Isaac Lab 3.1 and later have no isaaclab.sh: they are uv projects.
 - name: Check for isaaclab.sh
   stat:
     path: "{{ isaaclab_dir }}/isaaclab.sh"
   register: isaaclab_sh
-
-- name: Install Isaac Lab
-  shell: |
-    ./isaaclab.sh --install > /tmp/isaaclab-install.log 2>&1 || {
-      rc=$?
-      echo "Isaac Lab install failed (exit $rc). Last lines of /tmp/isaaclab-install.log:"
-      tail -n 60 /tmp/isaaclab-install.log
-      exit $rc
-    }
-  args:
-    chdir: "{{ isaaclab_dir }}"
-  become_user: "{{ ansible_user }}"
-  async: 3600
-  poll: 30
-  when: isaaclab_install_needed and isaaclab_sh.stat.exists
 
 - name: Install Isaac Lab (uv)
   shell: |
@@ -129,29 +95,5 @@
     chdir: "{{ isaaclab_dir }}"
   become_user: "{{ ansible_user }}"
   async: 3600
-  poll: 30
+  poll: 10
   when: isaaclab_install_needed and not isaaclab_sh.stat.exists
-
-# The steps of `uv run isaaclab --isaacsim_source` after its build (which would
-# build Isaac Sim again, debug included): mark the build and point Isaac Sim's
-# bundled packages at the uv environment. Runs every time, since rebuilding
-# Isaac Sim restores those packages.
-- name: Link the Isaac Sim build to Isaac Lab
-  shell: |
-    test -f _isaac_sim/python.sh || { echo "No Isaac Sim build at _isaac_sim (python.sh not found)"; exit 1; }
-    touch _isaac_sim/.isaaclab_source_build &&
-      uv run --no-sync python -c "from isaaclab.cli.prebundles import repoint_prebundle_packages; repoint_prebundle_packages()"
-  args:
-    chdir: "{{ isaaclab_dir }}"
-  become_user: "{{ ansible_user }}"
-  register: isaaclab_sim_link
-  changed_when: "'Repointed' in isaaclab_sim_link.stdout"
-  when: not isaaclab_sh.stat.exists and isaacsim_dir_stat.stat.exists
-
-- name: Write install tag
-  copy:
-    content: "{{ isaaclab_current_commit.stdout }}"
-    dest: "{{ isaaclab_dir }}/.install-tag"
-    owner: "{{ ansible_user }}"
-    group: "{{ ansible_user }}"
-  when: isaaclab_install_needed

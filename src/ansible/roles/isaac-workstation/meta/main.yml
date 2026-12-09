@@ -20,11 +20,11 @@ galaxy_info:
   author: NVIDIA Corporation
   description: Isaac Workstation
   standalone: false
+# isaacsim-source starts the Isaac Sim build in the background, and the roles
+# after it install while it runs; tasks/main.yml waits for it and goes on.
 dependencies:
   - { role: system }
   - { role: nvidia-driver }
-  - { role: remote-desktop }
   - { role: isaacsim-source }
+  - { role: remote-desktop }
   - { role: isaaclab-source }
-  - { role: isaaclab-arena-source }
-  - { role: demos }

@@ -14,6 +14,47 @@
 # limitations under the License.
 # endregion
 
+# Isaac Sim builds in the background meanwhile
+- name: Docker
+  import_role:
+    name: system
+    tasks_from: docker
+  tags: __system_docker
+
+- name: Wait for the Isaac Sim build
+  import_role:
+    name: isaacsim-source
+    tasks_from: wait
+
+# One reboot for everything that asked for one (OS upgrade, driver, ECC,
+# desktop); a reboot any earlier would end the Isaac Sim build.
+- name: Reboot if needed
+  meta: flush_handlers
+  tags: always
+
+- name: Check ECC after the reboot
+  import_role:
+    name: nvidia-driver
+    tasks_from: ecc-check
+
+- name: Finish the Isaac Sim install
+  import_role:
+    name: isaacsim-source
+    tasks_from: finish
+
+- name: Finish the Isaac Lab install
+  import_role:
+    name: isaaclab-source
+    tasks_from: finish
+
+- name: Isaac Lab Arena
+  import_role:
+    name: isaaclab-arena-source
+
+- name: Demos
+  import_role:
+    name: demos
+
 - name: Wallpaper
   import_tasks: wallpaper.yml
   tags: __isaac_wallpaper

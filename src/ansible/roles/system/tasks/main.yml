@@ -23,9 +23,28 @@
   include_tasks: custom_ssh.yml
   when: ssh_port != 22
 
-- name: Upgrade the OS (apt-get dist-upgrade)
-  apt: upgrade=dist
-    update_cache=yes
+# A new kernel would need a reboot before the NVIDIA driver can be built for it,
+# so the upgrade keeps the image's kernel. Everything else that asks for a
+# reboot gets one reboot, after Isaac Sim is built.
+- name: Upgrade the OS, keeping the image's kernel
+  block:
+    - name: Hold the kernel packages
+      shell: |
+        pkgs=$(dpkg-query -W -f='${db:Status-Abbrev} ${Package}\n' 'linux-*' 2>/dev/null |
+          awk '$1 == "ii" && $2 ~ /^linux-(image|headers|modules|aws|azure|gcp|generic|virtual|kvm|oracle)/ {print $2}')
+        if [ -n "$pkgs" ]; then apt-mark hold $pkgs > /dev/null; fi
+        echo $pkgs
+      register: kernel_packages
+      changed_when: false
+
+    - name: Upgrade the OS (apt-get dist-upgrade)
+      apt: upgrade=dist
+        update_cache=yes
+  always:
+    - name: Release the kernel hold
+      shell: apt-mark unhold {{ kernel_packages.stdout }} > /dev/null
+      when: kernel_packages.stdout | default('') | trim != ''
+      changed_when: false
 
 - name: Set OS user password
   include_tasks: password.yml
@@ -58,12 +77,12 @@
     path: /var/run/reboot-required
   register: reboot_required_file
 
-- name: Reboot and wait
-  reboot:
-    post_reboot_delay: 5
-    connect_timeout: 3
-    reboot_timeout: 600
-  when: reboot_required_file.stat.exists == true
+- name: Ask for the reboot after the Isaac Sim build
+  debug:
+    msg: The OS upgrade needs a reboot; it runs once, after Isaac Sim is built
+  changed_when: true
+  notify: reboot
+  when: reboot_required_file.stat.exists
 
 # - set hostname
 # - set prompt color and hostname
@@ -82,6 +101,4 @@
   tags:
     - skip_in_image
 
-# docker
-- import_tasks: docker.yml
-  tags: __system_docker
+# Docker installs while Isaac Sim builds: isaac-workstation/tasks/main.yml

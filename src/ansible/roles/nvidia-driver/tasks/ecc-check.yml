@@ -1,0 +1,32 @@
+# region copyright
+# Copyright 2023-2026 NVIDIA Corporation
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+# endregion
+
+# Runs after the reboot that follows "Disable ECC". A GPU that has ECC on again
+# turns it back on at every boot (AWS g7e): remember it, so later starts leave
+# ECC alone instead of rebooting for nothing.
+- name: Remember a GPU that turns ECC back on at boot
+  shell: |
+    if [ "$(nvidia-smi --query-gpu=ecc.mode.current --format=csv,noheader -i 0)" = Enabled ]; then
+      mkdir -p /var/lib/isaac-automator
+      nvidia-smi --query-gpu=name --format=csv,noheader -i 0 >> /var/lib/isaac-automator/ecc-stays-on
+      echo "ECC is on again after the reboot; later starts leave it on"
+    fi
+  register: ecc_check
+  changed_when: ecc_check.stdout != ''
+  when: ecc_disable is defined and ecc_disable is changed
+  tags:
+    - on_stop_start
+    - skip_in_image
