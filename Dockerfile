@@ -118,7 +118,7 @@ WORKDIR /app
 
 ENTRYPOINT [ "/bin/sh", "-c" ]
 
-ENV VERSION="v4.7.0"
+ENV VERSION="v5.0.0-beta1"
 
 # Keep Terraform's working data (.terraform: provider plugins + modules) OFF the
 # bind-mounted /app. On macOS, Docker Desktop's VirtioFS bind mount cannot reliably
