@@ -31,8 +31,9 @@ c["terraform_dir"] = "/app/src/terraform"
 c["app_image_name"] = "isaac_automator"
 
 
-# aws/alicloud driver
-c["generic_driver_apt_package"] = "nvidia-driver-580-server"
+# aws/alicloud driver: the open kernel modules flavor, which Blackwell GPUs
+# (AWS g7e, g7) require and which supports every Turing and later GPU
+c["generic_driver_apt_package"] = "nvidia-driver-580-server-open"
 
 # default ssh user
 c["default_ssh_user"] = "ubuntu"

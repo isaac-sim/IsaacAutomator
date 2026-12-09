@@ -182,7 +182,7 @@ build {
     ]
     extra_arguments = [
       "--skip-tags", "${var.skip_tags}",
-      "--extra-vars", "cloud='aws' deployment_name='aws_image' isaacsim_git_checkpoint='${var.isaacsim}' isaaclab_git_checkpoint='${var.isaaclab}' isaaclab_arena_git_checkpoint='${var.isaaclab_arena}' ${var.isaacsim_git_repo != "" ? "isaacsim_git_repo='${var.isaacsim_git_repo}'" : ""} ${var.isaaclab_git_repo != "" ? "isaaclab_git_repo='${var.isaaclab_git_repo}'" : ""} ${var.isaaclab_arena_git_repo != "" ? "isaaclab_arena_git_repo='${var.isaaclab_arena_git_repo}'" : ""} vnc_password='${var.vnc_password}' system_user_password='${var.system_user_password}' in_china=${var.in_china} generic_driver_apt_package='nvidia-driver-580-server' uploads_dir='/home/ubuntu/uploads' results_dir='/home/ubuntu/results' workspace_dir='/home/ubuntu/workspace'"
+      "--extra-vars", "cloud='aws' deployment_name='aws_image' isaacsim_git_checkpoint='${var.isaacsim}' isaaclab_git_checkpoint='${var.isaaclab}' isaaclab_arena_git_checkpoint='${var.isaaclab_arena}' ${var.isaacsim_git_repo != "" ? "isaacsim_git_repo='${var.isaacsim_git_repo}'" : ""} ${var.isaaclab_git_repo != "" ? "isaaclab_git_repo='${var.isaaclab_git_repo}'" : ""} ${var.isaaclab_arena_git_repo != "" ? "isaaclab_arena_git_repo='${var.isaaclab_arena_git_repo}'" : ""} vnc_password='${var.vnc_password}' system_user_password='${var.system_user_password}' in_china=${var.in_china} generic_driver_apt_package='nvidia-driver-580-server-open' uploads_dir='/home/ubuntu/uploads' results_dir='/home/ubuntu/results' workspace_dir='/home/ubuntu/workspace'"
     ]
   }
 
