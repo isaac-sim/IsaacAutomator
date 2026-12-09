@@ -64,10 +64,24 @@
     - on_stop_start
     - skip_in_image
 #
+# Some GPUs turn ECC back on at every boot (AWS g7e); ecc-check.yml remembers
+# them after the reboot, so later runs skip a disable that cannot stick.
+- name: Check whether this GPU turns ECC back on at boot
+  shell: |
+    gpu=$(nvidia-smi --query-gpu=name --format=csv,noheader -i 0)
+    grep -qxF "$gpu" /var/lib/isaac-automator/ecc-stays-on 2>/dev/null && echo yes || echo no
+  register: ecc_stays_on
+  changed_when: false
+  when: ecc_status.stdout == 'Enabled'
+  tags:
+    - on_stop_start
+    - skip_in_image
+#
 # The change takes effect at the reboot that runs once, after Isaac Sim is built
 - name: Disable ECC
   shell: nvidia-smi --ecc-config=0
-  when: ecc_status.stdout == 'Enabled'
+  register: ecc_disable
+  when: ecc_status.stdout == 'Enabled' and ecc_stays_on.stdout != 'yes'
   notify: reboot
   tags:
     - on_stop_start

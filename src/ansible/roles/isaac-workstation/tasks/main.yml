@@ -32,6 +32,11 @@
   meta: flush_handlers
   tags: always
 
+- name: Check ECC after the reboot
+  import_role:
+    name: nvidia-driver
+    tasks_from: ecc-check
+
 - name: Finish the Isaac Sim install
   import_role:
     name: isaacsim-source
