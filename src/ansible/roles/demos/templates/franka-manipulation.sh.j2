@@ -21,6 +21,8 @@ set -euo pipefail
 
 ISAACLAB_DIR="{{ isaaclab_dir }}"
 TASK="{{ franka_demo_task }}"
+# Isaac Lab 3.1 renamed its tasks
+TASK_LAB31="{{ franka_demo_task_lab31 }}"
 
 # Demo defaults keep the viewport light enough to render the robots live.
 # Override via env vars, e.g. HEADLESS=1 NUM_ENVS=4096 MAX_ITERATIONS=1500
@@ -36,18 +38,33 @@ fi
 
 cd "$ISAACLAB_DIR"
 
-ARGS=(-p scripts/reinforcement_learning/rsl_rl/train.py
-  --task "$TASK"
-  --num_envs "$NUM_ENVS"
-  --max_iterations "$MAX_ITERATIONS")
-
-if [ "$HEADLESS" != "0" ]; then
-  ARGS+=(--headless)
+if [ -x ./isaaclab.sh ]; then
+  ARGS=(-p scripts/reinforcement_learning/rsl_rl/train.py
+    --task "$TASK"
+    --num_envs "$NUM_ENVS"
+    --max_iterations "$MAX_ITERATIONS")
+  if [ "$HEADLESS" != "0" ]; then
+    ARGS+=(--headless)
+  fi
+  CMD=(./isaaclab.sh "${ARGS[@]}")
+else
+  # Isaac Lab 3.1 and later: a uv project that defaults to Newton physics; run on
+  # Isaac Sim's PhysX, with the Isaac Sim viewport as the kit visualizer
+  TASK="$TASK_LAB31"
+  ARGS=(train --rl_library rsl_rl
+    --task "$TASK"
+    --num_envs "$NUM_ENVS"
+    --max_iterations "$MAX_ITERATIONS"
+    physics=isaacsim_physx)
+  if [ "$HEADLESS" = "0" ]; then
+    ARGS+=(--viz kit)
+  fi
+  CMD=(uv run --no-sync isaaclab "${ARGS[@]}")
 fi
 
 echo "Franka Manipulation RL demo"
 echo "Task: $TASK | envs: $NUM_ENVS | iterations: $MAX_ITERATIONS | headless: $HEADLESS"
-echo "Running: ./isaaclab.sh ${ARGS[*]}"
+echo "Running: ${CMD[*]}"
 echo
 
-exec ./isaaclab.sh "${ARGS[@]}"
+exec "${CMD[@]}"

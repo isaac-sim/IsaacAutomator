@@ -553,11 +553,13 @@ has no credentials of its own.
 
 [Isaac Lab](https://isaac-sim.github.io/IsaacLab/) is installed from source on the Isaac Workstation. To install a specific version of Isaac Lab, provide a valid Git reference from <https://github.com/isaac-sim/IsaacLab> as the value of the `--isaaclab` parameter to the deployment command. Use `--isaaclab no` to skip Isaac Lab installation.
 
-To run Isaac Lab CLI, use the following command in the terminal on the deployed instance:
+To run Isaac Lab CLI, use the following command in the terminal on the deployed instance (Isaac Lab 3.1 and later):
 
 ```sh
-~/IsaacLab/isaaclab.sh [options]
+cd ~/IsaacLab && uv run isaaclab [options]
 ```
+
+For Isaac Lab 3.0 and earlier, use `~/IsaacLab/isaaclab.sh [options]` instead.
 
 #### Isaac Lab Arena
 
