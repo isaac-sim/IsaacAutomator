@@ -170,10 +170,14 @@ class DeployCommand(click.core.Command):
     @staticmethod
     def _resolve_latest_ref(repo, dbg):
         """
-        Auto-detect the latest release ref in `repo`: the highest version across its
-        tags and release/* branches (prereleases included). On a version tie a
-        release/* branch wins over a tag (matches how Lab/Arena are tracked). Returns
-        the ref to check out (e.g. "v6.0.1" or "release/0.2.1"), or None if none found.
+        Auto-detect the latest release ref in `repo`: the newest stable release.
+        A release is a stable version tag ("v6.2.0"); a release/* branch newer than
+        the newest such tag is still in development ("release/6.3" before 6.3 ships)
+        and is skipped. On a version tie a release/* branch wins over a tag (matches
+        how Lab/Arena are tracked). A repo with no stable tags (Arena) takes its
+        newest stable release/* branch, and a repo with only prereleases its newest
+        prerelease. Returns the ref to check out (e.g. "release/6.2" or
+        "release/0.4.0"), or None if none found.
         """
         cmd = ["git", "ls-remote", "--tags", "--heads", repo]
         safe = DeployCommand.redact_repo(repo)
@@ -191,7 +195,7 @@ class DeployCommand(click.core.Command):
         if getattr(result, "returncode", 0) != 0:
             raise _RepoUnreachable(getattr(result, "stderr", ""))
 
-        best = None  # (version_key, is_branch, ref)
+        cands = []  # (version_key, is_branch, ref)
         for line in result.stdout.splitlines():
             ref = line.split("\t")[-1].strip()
             if ref.endswith("^{}"):  # peeled tag line, skip
@@ -209,13 +213,29 @@ class DeployCommand(click.core.Command):
                 dbg(f"candidate {name}: version '{ver}' unparseable - skipping")
                 continue
             dbg(f"candidate {name}: version {ver}")
-            cand = (key, is_branch, name)
-            if best is None or cand[:2] > best[:2]:
-                best = cand
+            cands.append((key, is_branch, name))
 
-        if best is None:
+        def stable(c):
+            return c[0][1] == 1
+
+        released = [c[0][0] for c in cands if stable(c) and not c[1]]
+        if released:
+            # the newest stable tag marks the newest release; newer branches are
+            # still in development
+            newest = max(released)
+            pool = [c for c in cands if stable(c) and c[0][0] <= newest]
+            for c in cands:
+                if c not in pool:
+                    dbg(f"candidate {c[2]}: not released yet or a prerelease - skipping")
+        elif any(stable(c) for c in cands):
+            pool = [c for c in cands if stable(c)]
+        else:
+            pool = cands
+
+        if not pool:
             dbg("latest: no release tags or release/* branches found")
             return None
+        best = max(pool, key=lambda c: c[:2])
         dbg(f"latest: selected {best[2]}")
         return best[2]
 
@@ -839,7 +859,7 @@ class DeployCommand(click.core.Command):
             )
 
         # --isaacsim
-        help = ('Install Isaac Sim? Valid values: "latest" (newest release), "no", a git ref at https://github.com/isaac-sim/IsaacSim, or "<repo url>@<ref>"'
+        help = ('Install Isaac Sim? Valid values: "latest" (newest stable release), "no", a git ref at https://github.com/isaac-sim/IsaacSim, or "<repo url>@<ref>"'
                 + ' to use a fork or an internal repository')
         self.params.insert(
             len(self.params),
@@ -854,7 +874,7 @@ class DeployCommand(click.core.Command):
         )
 
         # --isaaclab
-        help = ('Install Isaac Lab? Valid values: "latest" (newest release), "no", a git ref at https://github.com/isaac-sim/IsaacLab, or "<repo url>@<ref>"'
+        help = ('Install Isaac Lab? Valid values: "latest" (newest stable release), "no", a git ref at https://github.com/isaac-sim/IsaacLab, or "<repo url>@<ref>"'
                 + ' to use a fork or an internal repository')
         self.params.insert(
             len(self.params),
@@ -869,7 +889,7 @@ class DeployCommand(click.core.Command):
         )
 
         # --isaaclab-arena
-        help = ('Install Isaac Lab Arena? Valid values: "latest" (newest release), "no", a git ref at https://github.com/isaac-sim/IsaacLab-Arena, or "<repo url>@<ref>"'
+        help = ('Install Isaac Lab Arena? Valid values: "latest" (newest stable release), "no", a git ref at https://github.com/isaac-sim/IsaacLab-Arena, or "<repo url>@<ref>"'
                 + ' to use a fork or an internal repository')
         self.params.insert(
             len(self.params),

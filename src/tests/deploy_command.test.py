@@ -722,11 +722,42 @@ class Test_VersionKeyAndResolve(unittest.TestCase):
         )
 
     def test_resolve_lab_like_branch_wins_tie(self):
+        # release/3.1.0 has no v3.1.0 tag yet: still in development
+        self.assertEqual(
+            self._resolve([
+                "refs/tags/v2.3.2", "refs/tags/v3.0.0-beta2", "refs/tags/v3.0.0",
+                "refs/heads/release/2.3.0", "refs/heads/release/3.0.0-beta2",
+                "refs/heads/release/3.0.0", "refs/heads/release/3.1.0",
+                "refs/heads/main",
+            ]),
+            "release/3.0.0",
+        )
+
+    def test_resolve_skips_prereleases_and_unreleased_branches(self):
+        # Isaac Sim, 2026-12: 6.2.0 is the newest release, 7.0.0a1 an alpha
+        self.assertEqual(
+            self._resolve([
+                "refs/tags/v6.1.0", "refs/tags/v6.2.0", "refs/tags/v7.0.0a1",
+                "refs/heads/release/6.2", "refs/heads/release/6.3",
+                "refs/heads/release/7.0.0a1",
+            ]),
+            "release/6.2",
+        )
+
+    def test_resolve_tag_when_its_branch_is_older(self):
         self.assertEqual(
             self._resolve([
                 "refs/tags/v2.3.2", "refs/tags/v3.0.0-beta2",
                 "refs/heads/release/2.3.0", "refs/heads/release/3.0.0-beta2",
-                "refs/heads/main",
+            ]),
+            "v2.3.2",
+        )
+
+    def test_resolve_prerelease_only_repo(self):
+        self.assertEqual(
+            self._resolve([
+                "refs/tags/v3.0.0-beta", "refs/tags/v3.0.0-beta2",
+                "refs/heads/release/3.0.0-beta2",
             ]),
             "release/3.0.0-beta2",
         )
@@ -735,7 +766,8 @@ class Test_VersionKeyAndResolve(unittest.TestCase):
         self.assertEqual(
             self._resolve([
                 "refs/heads/release/0.1.0", "refs/heads/release/0.2.0",
-                "refs/heads/release/0.2.1", "refs/heads/main",
+                "refs/heads/release/0.2.1", "refs/heads/release/0.3.0-prerelease",
+                "refs/heads/main",
             ]),
             "release/0.2.1",
         )

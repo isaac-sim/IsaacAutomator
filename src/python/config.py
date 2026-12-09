@@ -69,9 +69,9 @@ c["alicloud_default_region"] = "us-east-1"
 c["default_prefix"] = "isaacautomator"
 
 # --isaacsim / --isaaclab / --isaaclab-arena
-# "latest" -> auto-detect the latest release at deploy time (see git_ref_callback):
-# highest version across the repo's tags + release/* branches, prereleases included
-# (so it tracks e.g. a 3.0.0-beta line, not an older stable), branch wins on a tie.
+# "latest" -> auto-detect the newest stable release at deploy time (see
+# _resolve_latest_ref): the newest stable version tag, or its release/* branch on a
+# tie; newer release/* branches (not released yet) and prereleases are skipped.
 # Can be overridden with an explicit git ref or "no" to skip.
 c["default_isaaclab_git_checkpoint"] = "latest"
 c["default_isaaclab_arena_git_checkpoint"] = "latest"
