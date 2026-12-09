@@ -14,6 +14,13 @@
 # limitations under the License.
 # endregion
 
+# Isaac Sim builds in the background meanwhile
+- name: Docker
+  import_role:
+    name: system
+    tasks_from: docker
+  tags: __system_docker
+
 - name: Wait for the Isaac Sim build
   import_role:
     name: isaacsim-source

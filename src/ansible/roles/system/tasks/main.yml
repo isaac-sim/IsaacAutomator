@@ -101,6 +101,4 @@
   tags:
     - skip_in_image
 
-# docker
-- import_tasks: docker.yml
-  tags: __system_docker
+# Docker installs while Isaac Sim builds: isaac-workstation/tasks/main.yml
