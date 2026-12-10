@@ -24,7 +24,8 @@
 # The closed kernel modules (in images built before v5.0.0) load on a Blackwell
 # GPU but do not drive it; the generic install then puts the open ones in.
 - name: Check that the driver drives the GPU
-  command: nvidia-smi -L
+  # nvidia-smi -L exits 0 even with "No devices found"
+  shell: nvidia-smi -L | grep -q '^GPU '
   register: driver_works
   changed_when: false
   failed_when: false
