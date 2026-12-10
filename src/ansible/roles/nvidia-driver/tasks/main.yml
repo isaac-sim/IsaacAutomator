@@ -21,11 +21,21 @@
   shell: lsmod | grep nvidia_drm | wc -l
   register: driver_installed
 
+# The closed kernel modules (in images built before v5.0.0) load on a Blackwell
+# GPU but do not drive it; the generic install then puts the open ones in.
+- name: Check that the driver drives the GPU
+  # nvidia-smi -L exits 0 even with "No devices found"
+  shell: nvidia-smi -L | grep -q '^GPU '
+  register: driver_works
+  changed_when: false
+  failed_when: false
+  when: driver_installed.stdout != "0"
+
 - import_tasks: nvidia-driver.azure.yml
   when: driver_installed.stdout == "0" and cloud == "azure"
 
 - import_tasks: nvidia-driver.generic.yml
-  when: driver_installed.stdout == "0" and (cloud == "aws" or cloud == "alicloud")
+  when: (driver_installed.stdout == "0" or driver_works.rc != 0) and (cloud == "aws" or cloud == "alicloud")
 
 - import_tasks: nvidia-driver.gcp.yml
   when: driver_installed.stdout == "0" and cloud == "gcp"

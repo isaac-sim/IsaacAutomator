@@ -7,9 +7,10 @@ import yaml
 
 _ROLES = Path(__file__).resolve().parents[1] / "ansible" / "roles"
 
-# reboots that run directly, both in the nvidia-driver role, before the Isaac Sim build starts
+# reboots that run directly, all in the nvidia-driver role, before the Isaac Sim build starts
 ALLOWED_REBOOTS = {
     ("nvidia-driver", "nvidia-driver.azure.yml", "Azure / Reboot and wait"),
+    ("nvidia-driver", "nvidia-driver.generic.yml", "NVIDIA GPU Driver / Reboot to load the new kernel modules"),
     ("nvidia-driver", "main.yml", "Reboot to reload NVIDIA kernel module after driver package upgrade"),
 }
 

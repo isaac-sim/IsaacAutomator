@@ -58,6 +58,15 @@
     state: latest
     update_cache: yes
 
+# the kernel keeps a driver that was loaded already (see main.yml) until a
+# reboot; the Isaac Sim build has not started yet
+- name: NVIDIA GPU Driver / Reboot to load the new kernel modules
+  reboot:
+    post_reboot_delay: 5
+    connect_timeout: 3
+    reboot_timeout: 600
+  when: driver_installed.stdout != "0"
+
 - name: NVIDIA GPU Driver / Enable persistent mode
   shell: nvidia-smi -pm ENABLED
 
