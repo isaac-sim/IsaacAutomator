@@ -21,8 +21,8 @@ set -euo pipefail
 
 ISAACLAB_DIR="{{ isaaclab_dir }}"
 TASK="{{ quadruped_demo_task }}"
-# Isaac Lab 3.1 renamed its tasks
-TASK_LAB31="{{ quadruped_demo_task_lab31 }}"
+# Isaac Lab 3.0 renamed its tasks
+TASK_LAB3="{{ quadruped_demo_task_lab3 }}"
 
 # Demo defaults keep the viewport light enough to render the robots live.
 # Override via env vars, e.g. HEADLESS=1 NUM_ENVS=4096 MAX_ITERATIONS=1500
@@ -38,7 +38,8 @@ fi
 
 cd "$ISAACLAB_DIR"
 
-if [ -x ./isaaclab.sh ]; then
+# Isaac Lab before 3.0
+if [ -x ./isaaclab.sh ] && [ -f scripts/reinforcement_learning/rsl_rl/train.py ]; then
   ARGS=(-p scripts/reinforcement_learning/rsl_rl/train.py
     --task "$TASK"
     --num_envs "$NUM_ENVS"
@@ -48,9 +49,10 @@ if [ -x ./isaaclab.sh ]; then
   fi
   CMD=(./isaaclab.sh "${ARGS[@]}")
 else
-  # Isaac Lab 3.1 and later: a uv project that defaults to Newton physics; run on
-  # Isaac Sim's PhysX, with the Isaac Sim viewport as the kit visualizer
-  TASK="$TASK_LAB31"
+  # Isaac Lab 3.0 and later: one train command; run it on Isaac Sim's PhysX (3.1
+  # defaults to Newton), with the Isaac Sim viewport as the kit visualizer. 3.0
+  # still installs through isaaclab.sh; 3.1 and later are uv projects.
+  TASK="$TASK_LAB3"
   ARGS=(train --rl_library rsl_rl
     --task "$TASK"
     --num_envs "$NUM_ENVS"
@@ -59,7 +61,11 @@ else
   if [ "$HEADLESS" = "0" ]; then
     ARGS+=(--viz kit)
   fi
-  CMD=(uv run --no-sync isaaclab "${ARGS[@]}")
+  if [ -x ./isaaclab.sh ]; then
+    CMD=(./isaaclab.sh "${ARGS[@]}")
+  else
+    CMD=(uv run --no-sync isaaclab "${ARGS[@]}")
+  fi
 fi
 
 echo "Quadruped Locomotion RL demo"
