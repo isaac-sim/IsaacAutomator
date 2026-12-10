@@ -50,8 +50,9 @@ reachable from your IP - deploy with `--ingress-cidrs myip` so it is.
    `state/<name>/meta.json`).
 
 RustDesk connects straight to the IP (port 21118, open to `--ingress-cidrs`), not through RustDesk's public
-servers. It captures the whole screen, 3D viewport included, so this is what to use when you actually need to
-see rendered output. Workstations deployed before v5.0.0 have NoMachine instead (it has had no free edition
+servers. Like VNC, that connection is not encrypted: for an encrypted session, keep the SSH tunnel command
+`./rustdesk` prints running and connect the client to `127.0.0.1:21120` instead. It captures the whole screen,
+3D viewport included, so this is what to use when you actually need to see rendered output. Workstations deployed before v5.0.0 have NoMachine instead (it has had no free edition
 since NoMachine 10).
 
 ## SSH (shell)

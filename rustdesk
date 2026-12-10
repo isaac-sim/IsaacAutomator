@@ -22,6 +22,7 @@ import sys
 
 import click
 
+from src.python.config import c as config
 from src.python.utils import (
     colorize_error,
     colorize_info,
@@ -84,6 +85,18 @@ def main(
     meta = read_meta(deployment_name, verbose=debug)
     password = meta["input_params"].get("vnc_password", "")
 
+    # the direct connection is not encrypted (RustDesk encrypts only when an ID
+    # server vouches for the peer's key), so offer an SSH tunnel; its local port
+    # is not 21118, which a local RustDesk with direct IP access already uses
+    tunnel = (
+        f"ssh -i state/{deployment_name}/key.pem"
+        + " -o StrictHostKeyChecking=no -N -L 21120:localhost:21118"
+        + f" {config['default_ssh_user']}@{vm_ip}"
+    )
+    ssh_port = int(meta["input_params"].get("ssh_port", 22) or 22)
+    if ssh_port != 22:
+        tunnel += f" -p {ssh_port}"
+
     click.echo(colorize_info(f"* RustDesk address: {vm_ip}"))
     click.echo(colorize_info(f"* RustDesk password: {password}"))
     click.echo(
@@ -91,6 +104,13 @@ def main(
             "* Get the RustDesk client at https://rustdesk.com/download, enter the"
             + ' address under "Control Remote Desktop", click "Connect", then enter'
             + " the password."
+        )
+    )
+    click.echo(
+        colorize_info(
+            "* The session is not encrypted, like VNC. For an encrypted one, keep this"
+            + " SSH tunnel open and connect the RustDesk client to 127.0.0.1:21120 instead:"
+            + f"\n\n{tunnel}\n"
         )
     )
 

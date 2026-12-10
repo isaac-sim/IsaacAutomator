@@ -491,7 +491,7 @@ Use `./ssh <deployment-name>` to connect to the deployed instance via SSH.
 
 Use `./novnc <deployment-name>` to open the noVNC web client for the deployed instance.
 
-Use `./rustdesk <deployment-name>` to get the address and password for the [RustDesk](https://rustdesk.com/download) client: enter the address under "Control Remote Desktop", click "Connect", then enter the password. RustDesk connects straight to the instance's IP address (port 21118, open to `--ingress-cidrs` like the other ports), not through RustDesk's public servers. It replaced NoMachine in v5.0.0, as NoMachine no longer has a free edition.
+Use `./rustdesk <deployment-name>` to get the address and password for the [RustDesk](https://rustdesk.com/download) client: enter the address under "Control Remote Desktop", click "Connect", then enter the password. RustDesk connects straight to the instance's IP address (port 21118, open to `--ingress-cidrs` like the other ports), not through RustDesk's public servers. Like VNC, this connection is not encrypted: for an encrypted session, run the SSH tunnel command `./rustdesk` also prints and connect the RustDesk client to `127.0.0.1:21120` instead. RustDesk replaced NoMachine in v5.0.0, as NoMachine no longer has a free edition.
 
 ### Running Applications
 

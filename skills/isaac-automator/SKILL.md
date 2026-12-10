@@ -99,7 +99,8 @@ prints connection info (also saved to `state/<name>/info.txt`).
 - **noVNC (browser, 2D desktop):** `./novnc <name>` prints a URL on port 6080. Good for the desktop, files,
   and launching apps.
 - **RustDesk (live 3D viewport):** `./rustdesk <name>` prints the VM's address and password; enter them in the
-  RustDesk client (https://rustdesk.com/download). **Use this to watch the live Isaac Sim/Lab 3D viewport** - Omniverse
+  RustDesk client (https://rustdesk.com/download). The connection is not encrypted; for an encrypted one, use
+  the SSH tunnel command it also prints and connect to `127.0.0.1:21120`. **Use this to watch the live Isaac Sim/Lab 3D viewport** - Omniverse
   Kit renders through a Vulkan surface that noVNC does not capture, so noVNC shows the desktop but usually not
   the rendered 3D.
 - **SSH (shell):** `./ssh <name>` for logs, launching commands, or recording viewport video headlessly.
