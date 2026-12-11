@@ -101,13 +101,20 @@
 
 # Starts the build in the background, so the desktop and Isaac Lab install
 # while it runs; wait.yml waits for it. The full output goes to the log, and a
-# failed build stops the play at the wait with the end of the log.
+# failed build stops the play with the end of the log.
 - name: Start the Isaac Sim build
   shell: |
     ./build.sh --release > /tmp/isaacsim-build.log 2>&1 || {
       rc=$?
       echo "Isaac Sim build failed (exit $rc). Last lines of /tmp/isaacsim-build.log:"
       tail -n 60 /tmp/isaacsim-build.log
+      if grep -q -e "Package not found on specified remote servers" -e "No matching distribution found" /tmp/isaacsim-build.log; then
+        echo
+        echo "This Isaac Sim version needs packages that this instance cannot download. NVIDIA-internal"
+        echo "branches and release candidates of Isaac Sim usually do: they pin Kit and pip packages that"
+        echo "are not public, so they build only inside NVIDIA's network. Deploy a public Isaac Sim version,"
+        echo "or ask the Isaac Sim team to publish those packages."
+      fi
       exit $rc
     }
   args:
@@ -116,4 +123,19 @@
   async: 7200
   poll: 0
   register: isaacsim_build_job
+  when: isaacsim_build_needed
+
+# a build that cannot download its dependencies fails within seconds: stop the
+# deploy here then, rather than at the wait, after the rest has installed
+- name: Let the Isaac Sim build fetch its dependencies
+  pause:
+    seconds: 45
+  when: isaacsim_build_needed
+
+- name: Check that the Isaac Sim build has not failed
+  async_status:
+    jid: "{{ isaacsim_build_job.ansible_job_id }}"
+  become_user: "{{ ansible_user }}"
+  register: isaacsim_build_early
+  failed_when: isaacsim_build_early.finished and (isaacsim_build_early.rc | default(0)) != 0
   when: isaacsim_build_needed
