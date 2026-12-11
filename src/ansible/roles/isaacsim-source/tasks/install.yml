@@ -108,7 +108,8 @@
       rc=$?
       echo "Isaac Sim build failed (exit $rc). Last lines of /tmp/isaacsim-build.log:"
       tail -n 60 /tmp/isaacsim-build.log
-      if grep -q -e "Package not found on specified remote servers" -e "No matching distribution found" /tmp/isaacsim-build.log; then
+      # the build output wraps long lines, so match on the log with its whitespace squeezed
+      if tr -s '[:space:]' ' ' < /tmp/isaacsim-build.log | grep -q -e "Package not found on specified remote servers" -e "No matching distribution found"; then
         echo
         echo "This Isaac Sim version needs packages that this instance cannot download. NVIDIA-internal"
         echo "branches and release candidates of Isaac Sim usually do: they pin Kit and pip packages that"

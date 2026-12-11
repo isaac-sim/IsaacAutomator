@@ -43,6 +43,12 @@ def _run_build_step(build_sh):
 
 
 class Test_IsaacSimBuildStep(unittest.TestCase):
+    def test_ansible_can_parse_the_command(self):
+        # ansible splits a free-form command itself: a stray quote, even in a comment, breaks the play
+        from ansible.parsing.splitter import split_args
+
+        split_args(_task("Start the Isaac Sim build")["shell"])
+
     def test_success_prints_nothing(self):
         rc, out = _run_build_step("echo built\nexit 0\n")
         self.assertEqual(rc, 0)
@@ -58,6 +64,16 @@ class Test_IsaacSimBuildStep(unittest.TestCase):
     def test_unpublished_packman_package_gets_a_hint(self):
         rc, out = _run_build_step(
             "echo 'Package not found on specified remote servers! (name: kit-kernel)'\nexit 1\n"
+        )
+        self.assertEqual(rc, 1)
+        self.assertIn(HINT, out)
+
+    def test_unpublished_packman_package_in_a_wrapped_line_gets_a_hint(self):
+        # as the build prints it: rich wraps the message at the console width
+        rc, out = _run_build_step(
+            "echo '                             Package not found on specified remote              '\n"
+            "echo '                             servers! (name: kit-kernel, version:               '\n"
+            "exit 1\n"
         )
         self.assertEqual(rc, 1)
         self.assertIn(HINT, out)
