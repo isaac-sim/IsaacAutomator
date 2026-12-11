@@ -1,10 +1,15 @@
 terraform {
   required_version = ">= 1.3.5"
   backend "local" {}
+  # capped at the last releases before 2026-12-05 (HashiCorp security bulletin HCSEC-2026-64)
   required_providers {
     aws = {
       source  = "hashicorp/aws"
       version = "~> 4.41, <= 4.67.0"
+    }
+    tls = {
+      source  = "hashicorp/tls"
+      version = "<= 4.4.2"
     }
   }
 }

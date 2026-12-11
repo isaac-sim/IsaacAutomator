@@ -3,10 +3,15 @@ terraform {
   required_version = ">= 1.3.5"
   backend "local" {}
 
+  # capped at the last releases before 2026-12-05 (HashiCorp security bulletin HCSEC-2026-64)
   required_providers {
     azurerm = {
       source  = "hashicorp/azurerm"
       version = "~> 2.99, <= 2.99.0"
+    }
+    tls = {
+      source  = "hashicorp/tls"
+      version = "<= 4.4.2"
     }
   }
 }
