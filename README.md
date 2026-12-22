@@ -124,6 +124,8 @@ for example:
 ./run ./destroy my-deployment
 ```
 
+This also works from scripts and CI, where there is no terminal.
+
 #### Windows
 
 On Windows, you can run Isaac Automator commands by entering the container first and then running the command inside the container, like so:

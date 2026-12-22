@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 
 import os
+import pty
 import shutil
 import subprocess
 import tempfile
@@ -46,6 +47,23 @@ class Test_RunScript(unittest.TestCase):
             check=True,
         )
         return self.args_file.read_text().splitlines()
+
+    def test_without_a_terminal_runs_without_a_tty(self):
+        # "docker run -t" fails when stdin is not a terminal, as in scripts and CI
+        args = self._run("./destroy my-deployment", subprocess.DEVNULL)
+        self.assertEqual(args[0], "run")
+        self.assertIn("-i", args)
+        self.assertNotIn("-it", args)
+        self.assertEqual(args[-2:], ["isaac_automator", "./destroy my-deployment"])
+
+    def test_in_a_terminal_attaches_a_tty(self):
+        primary, secondary = pty.openpty()
+        try:
+            args = self._run("bash", secondary)
+        finally:
+            os.close(primary)
+            os.close(secondary)
+        self.assertIn("-it", args)
 
     def test_creates_the_cli_state_folders(self):
         # ~/.aws, ~/.azure and ~/.config/gcloud link into these in the image;

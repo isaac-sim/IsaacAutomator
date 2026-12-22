@@ -33,6 +33,12 @@ done
 # shell creates them, so make them here: "./run <command>" needs them too
 mkdir -p "${SELF_DIR}/state/.aws" "${SELF_DIR}/state/.azure" "${SELF_DIR}/state/.gcp"
 
+# attach a terminal only when there is one, so scripts and CI can use ./run too
+TTY_ARGS=(-i)
+if [[ -t 0 ]]; then
+  TTY_ARGS=(-it)
+fi
+
 # clean up stale URL file
 OPEN_URL_FILE="${SELF_DIR}/.open-url"
 rm -f "${OPEN_URL_FILE}"
@@ -60,7 +66,7 @@ WATCHER_PID=$!
 # Apple Silicon that forces QEMU emulation, under which the terraform provider
 # plugins crash. the deploy only orchestrates remote (x86) cloud VMs, so the
 # container's own arch does not matter. force an arch with DOCKER_DEFAULT_PLATFORM.
-docker run -it --rm --network host \
+docker run "${TTY_ARGS[@]}" --rm --network host \
   -v "${SELF_DIR}":/app \
   "${ENV_ARGS[@]}" \
   "$TAG" "${*:-bash}"
