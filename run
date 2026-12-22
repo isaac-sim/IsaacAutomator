@@ -28,6 +28,11 @@ for var in \
   fi
 done
 
+# the image links ~/.aws, ~/.azure and ~/.config/gcloud into state/, so the cloud
+# logins persist. a fresh clone has none of these folders, and only an interactive
+# shell creates them, so make them here: "./run <command>" needs them too
+mkdir -p "${SELF_DIR}/state/.aws" "${SELF_DIR}/state/.azure" "${SELF_DIR}/state/.gcp"
+
 # clean up stale URL file
 OPEN_URL_FILE="${SELF_DIR}/.open-url"
 rm -f "${OPEN_URL_FILE}"
