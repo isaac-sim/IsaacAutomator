@@ -1,12 +1,13 @@
 packer {
+  # capped at the last releases before 2026-12-05 (HashiCorp security bulletin HCSEC-2026-64)
   required_plugins {
     azure = {
       source  = "github.com/hashicorp/azure"
-      version = "~> 2"
+      version = "~> 2, <= 2.6.5"
     }
     ansible = {
       source  = "github.com/hashicorp/ansible"
-      version = "~> 1"
+      version = "~> 1, <= 1.1.6"
     }
   }
 }

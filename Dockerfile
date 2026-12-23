@@ -39,14 +39,16 @@ RUN echo "deb [arch=$(dpkg --print-architecture) signed-by=/usr/share/keyrings/h
 RUN apt-get update
 
 # terraform
-RUN apt-get install -qy terraform
+# pinned to the last release before 2026-12-05 (HashiCorp security bulletin HCSEC-2026-64), like packer
+RUN apt-get install -qy terraform=1.17.3-1
 
 # install packer & plugins (only copy the files needed for packer init)
+# packer pinned and its plugins capped at their last releases before 2026-12-05 (HCSEC-2026-64)
 COPY src/packer/azure/isaac-workstation.pkr.hcl /tmp/app/src/packer/azure/
 COPY src/packer/aws/isaac-workstation.pkr.hcl /tmp/app/src/packer/aws/
 COPY src/packer/gcp/isaac-workstation.pkr.hcl /tmp/app/src/packer/gcp/
 RUN if [ "$WITH_PACKER" = "1" ]; then \
-    apt-get install -yq packer; \
+    apt-get install -yq packer=1.16.3-1; \
     (cd /tmp/app/src/packer/azure && packer init isaac-workstation.pkr.hcl) \
     && (cd /tmp/app/src/packer/aws && packer init isaac-workstation.pkr.hcl) \
     && (cd /tmp/app/src/packer/gcp && packer init isaac-workstation.pkr.hcl); \
