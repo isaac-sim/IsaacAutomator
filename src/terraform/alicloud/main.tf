@@ -7,6 +7,10 @@ terraform {
       source  = "hashicorp/tls"
       version = "<= 4.4.2"
     }
+    alicloud = {
+      source  = "hashicorp/alicloud"
+      version = "<= 2.4.0"
+    }
   }
 }
 
