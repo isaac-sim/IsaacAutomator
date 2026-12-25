@@ -14,18 +14,19 @@
 # limitations under the License.
 # endregion
 
+from pathlib import Path
 from typing import Any
 
 c: dict[str, Any] = {}
 
-# paths
-c["app_dir"] = "/app"
-c["state_dir"] = "/app/state"
-c["results_dir"] = "/app/results"
-c["uploads_dir"] = "/app/uploads"
-c["tests_dir"] = "/app/src/tests"
-c["ansible_dir"] = "/app/src/ansible"
-c["terraform_dir"] = "/app/src/terraform"
+# paths: the repository root, which is /app in the container
+c["app_dir"] = str(Path(__file__).resolve().parents[2])
+c["state_dir"] = f"{c['app_dir']}/state"
+c["results_dir"] = f"{c['app_dir']}/results"
+c["uploads_dir"] = f"{c['app_dir']}/uploads"
+c["tests_dir"] = f"{c['app_dir']}/src/tests"
+c["ansible_dir"] = f"{c['app_dir']}/src/ansible"
+c["terraform_dir"] = f"{c['app_dir']}/src/terraform"
 
 # app image name
 c["app_image_name"] = "isaac_automator"
