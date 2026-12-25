@@ -1,0 +1,26 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  unit-tests:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      # the Python packages the Isaac Automator image installs; the tests need no cloud CLI
+      - run: pip install "click>=8.1" randomname pwgen debugpy pyyaml ansible
+      - run: sh src/tests/run_all.sh
+        env:
+          PYTHONPATH: ${{ github.workspace }}
+          PYTHONDONTWRITEBYTECODE: "1"
+      - run: ansible-playbook --syntax-check -i localhost, isaac-workstation.yaml
+        working-directory: src/ansible
