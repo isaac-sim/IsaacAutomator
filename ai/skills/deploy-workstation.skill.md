@@ -27,7 +27,7 @@ target, cloud, and that cleanup will happen before you start. A full source depl
   told otherwise. Cheap viable picks: AWS `g5.2xlarge`, Azure `Standard_NV6ads_A10_v5`, GCP `g2-standard-8`,
   Alibaba `ecs.gn7i-c16g1.4xlarge`.
 - **What to install:** any of Isaac Sim (`--isaacsim`), Isaac Lab (`--isaaclab`), Isaac Lab Arena
-  (`--isaaclab-arena`). Each takes a git ref (e.g. a release tag) or `no` to skip.
+  (`--isaaclab-arena`). Each takes `latest` (the newest stable release), a git ref (e.g. a release tag) or `no` to skip.
 - **Demos** (`--demos`): a comma-separated list, or `no`. A demo auto-enables the apps it needs (see
   `run-demos.skill.md`). e.g. `--demos quadruped-locomotion` will turn on Isaac Sim + Isaac Lab for you.
 
@@ -65,8 +65,8 @@ docker run --rm --network host -v "$(pwd)":/app \
      --instance-type g5.2xlarge \
      --not-from-image \
      --ingress-cidrs myip \
-     --isaacsim v6.0.0 \
-     --isaaclab release/3.0.0-beta2 \
+     --isaacsim latest \
+     --isaaclab latest \
      --isaaclab-arena no \
      --demos quadruped-locomotion \
      --existing replace \
@@ -79,7 +79,7 @@ Key common options (all clouds):
 - `--deployment-name` / `--dn` - the name used by every later command.
 - `--ingress-cidrs` - who may reach the VM. `myip` = your current public IP only (recommended). Also accepts
   explicit CIDRs, or `0.0.0.0/0` for anywhere (not recommended).
-- `--isaacsim` / `--isaaclab` / `--isaaclab-arena` - git ref to install, or `no`.
+- `--isaacsim` / `--isaaclab` / `--isaaclab-arena` - `latest` (newest stable release), a git ref to install, or `no`.
 - `--demos` - demos to install, or `no` (auto-enables required apps).
 - `--from-image` / `--not-from-image` - deploy from a pre-built image (fast) or from bare OS (full).
 - `--existing` - what to do if the name already exists: `replace` (delete and redeploy), `repair`, `modify`,
