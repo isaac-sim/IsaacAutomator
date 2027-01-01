@@ -366,6 +366,18 @@ def aws_validate_credentials(deployment_name=None, region=None, verbose=False):
     # no valid session — run SSO login
     click.echo(colorize_info("* AWS credentials are invalid, expired, or not configured."))
 
+    # with no terminal (a script, CI) nobody can answer `aws configure sso`, and a
+    # failed login fails again at once: stop there instead of retrying forever
+    interactive = sys.stdin.isatty()
+    if not interactive and not _aws_sso_profile_configured(verbose=verbose):
+        click.echo(
+            colorize_error(
+                "* Cannot set up AWS SSO without a terminal. Set AWS_ACCESS_KEY_ID"
+                " and AWS_SECRET_ACCESS_KEY, or sign in once from a terminal."
+            )
+        )
+        sys.exit(1)
+
     while True:
         _aws_sso_login(verbose=verbose)
 
@@ -376,6 +388,9 @@ def aws_validate_credentials(deployment_name=None, region=None, verbose=False):
             _aws_set_region(region, stored_region, effective_region, verbose)
             break
         else:
+            if not interactive:
+                click.echo(colorize_error("* AWS sign-in failed."))
+                sys.exit(1)
             click.echo(
                 colorize_error("* AWS credentials are still invalid. Please try again.")
             )
