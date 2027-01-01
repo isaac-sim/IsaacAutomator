@@ -284,183 +284,43 @@ GCP additionally supports `--isaac-workstation-gpu-count` (choices: `1`, `2`, `4
 - G2 instances: up to 8x NVIDIA L4
 - G4 instances: up to 8x NVIDIA RTX PRO 6000
 
-<details>
-<summary>deploy-aws options</summary>
-
 #### Complete Options Reference
 
-```
-Options:
-  --debug / --no-debug          Enable debug output.  [default: no-debug]
-  --prefix TEXT                 Prefix for all cloud resources.  [default: isaacautomator]
-  --from-image / --not-from-image
-                                Deploy from pre-built image, from bare OS
-                                otherwise.  [default: not-from-image]
-  --in-china [auto|yes|no]      Is deployment in China? (Local mirrors will be
-                                used.)  [default: auto]
-  --deployment-name TEXT        Name of the deployment.  [default: <random>]
-  --ingress-cidrs TEXT          CIDR blocks for ingress traffic, comma
-                                separated. "myip" for your public IP.
-                                [default: 0.0.0.0/0]
-  --existing [ask|repair|modify|replace|run_ansible]
-                                What to do if deployment already exists.
-                                [default: ask]
-  --isaacsim TEXT               Git ref at github.com/isaac-sim/IsaacSim, or
-                                "no".  [default: v6.0.0-dev2]
-  --isaaclab TEXT               Git ref at github.com/isaac-sim/IsaacLab, or
-                                "no".  [default: v3.0.0-beta]
-  --isaaclab-arena TEXT         Git ref at
-                                github.com/isaac-sim/IsaacLab-Arena, or
-                                "no".  [default: release/0.1.1]
-  --vnc-password TEXT           Password for VNC access.  [default: <random>]
-  --system-user-password TEXT   System user password.  [default: <random>]
-  --ssh-port TEXT               SSH port.  [default: 22]
-  --ssh-user TEXT               OS username on the deployed instances.
-                                [default: ubuntu]
-  --upload / --no-upload        Upload user data from "uploads/" to cloud
-                                instances.  [default: upload]
-  --instance-type TEXT          Instance type (G4dn, G5, G6, G6e, G7e, G7 supported).
-                                [default: g6e.2xlarge]
-  --region TEXT                 AWS Region.  [default: us-east-1]
+Run a deploy command with `--help` for the full description of each option, e.g. `./run ./deploy-aws --help`.
 
-Note: AWS credentials are managed via `aws configure sso` / `aws sso login` and stored in
-`state/.aws/`. You will be prompted to enter them on first run or when
-they expire.
-```
+| Option | Default | Clouds |
+| --- | --- | --- |
+| `--deployment-name`, `--dn` | random name | all |
+| `--instance-type` | AWS `g6e.2xlarge`, Azure `Standard_NV36ads_A10_v5`, GCP `g2-standard-8`, Alibaba Cloud `ecs.gn7i-c16g1.4xlarge` | all |
+| `--region` | AWS `US East 1`, Azure `West US 3`, Alibaba Cloud `us-east-1` | AWS, Azure, Alibaba Cloud |
+| `--availability-zone`, `--az` | first zone that offers the instance type | AWS |
+| `--zone` | `us-central1-a` | GCP |
+| `--project` | the project `gcloud` is set to | GCP |
+| `--isaac-workstation-gpu-count` | `1` | GCP |
+| `--resource-group` | created if empty | Azure |
+| `--login` / `--no-login` | `--login` | Azure |
+| `--aliyun-access-key` | `ALIYUN_ACCESS_KEY` environment variable | Alibaba Cloud |
+| `--aliyun-secret-key` | `ALIYUN_SECRET_KEY` environment variable | Alibaba Cloud |
+| `--isaacsim` | `latest` | all |
+| `--isaaclab` | `latest` | all |
+| `--isaaclab-arena` | `latest` | all |
+| `--isaacsim-git-repo` | `https://github.com/isaac-sim/IsaacSim.git` | all |
+| `--isaaclab-git-repo` | `https://github.com/isaac-sim/IsaacLab.git` | all |
+| `--isaaclab-arena-git-repo` | `https://github.com/isaac-sim/IsaacLab-Arena.git` | all |
+| `--demos` | `no` | all |
+| `--existing` | `ask` | all |
+| `--ingress-cidrs` | `0.0.0.0/0` | all |
+| `--from-image` / `--not-from-image` | `--not-from-image` | AWS, Azure, GCP |
+| `--upload` / `--no-upload` | `--upload` | all |
+| `--vnc-password` | random | all |
+| `--system-user-password` | random | all |
+| `--ssh-port` | `22` | all |
+| `--ssh-user` | `ubuntu` | all |
+| `--in-china` | `auto` | all |
+| `--prefix` | `isaacautomator` | all |
+| `--debug` / `--no-debug` | `--no-debug` | all |
 
-</details>
-
-<details>
-<summary>deploy-gcp options</summary>
-
-```
-Options:
-  --debug / --no-debug          Enable debug output.  [default: no-debug]
-  --prefix TEXT                 Prefix for all cloud resources.  [default: isaacautomator]
-  --in-china [auto|yes|no]      Is deployment in China? (Local mirrors will be
-                                used.)  [default: auto]
-  --deployment-name TEXT        Name of the deployment.  [default: <random>]
-  --zone TEXT                   GCP zone (see cloud.google.com/compute/docs/
-                                gpus/gpu-regions-zones).
-                                [default: us-central1-a]
-  --project TEXT                GCP Project ID.  [default: from gcloud config]
-  --ingress-cidrs TEXT          CIDR blocks for ingress traffic, comma
-                                separated. "myip" for your public IP.
-                                [default: 0.0.0.0/0]
-  --existing [ask|repair|modify|replace|run_ansible]
-                                What to do if deployment already exists.
-                                [default: ask]
-  --isaacsim TEXT               Git ref at github.com/isaac-sim/IsaacSim, or
-                                "no".  [default: v6.0.0-dev2]
-  --isaaclab TEXT               Git ref at github.com/isaac-sim/IsaacLab, or
-                                "no".  [default: v3.0.0-beta]
-  --isaaclab-arena TEXT         Git ref at
-                                github.com/isaac-sim/IsaacLab-Arena, or
-                                "no".  [default: release/0.1.1]
-  --vnc-password TEXT           Password for VNC access.  [default: <random>]
-  --system-user-password TEXT   System user password.  [default: <random>]
-  --ssh-port TEXT               SSH port.  [default: 22]
-  --ssh-user TEXT               OS username on the deployed instances.
-                                [default: ubuntu]
-  --upload / --no-upload        Upload user data from "uploads/" to cloud
-                                instances.  [default: upload]
-  --instance-type [g2-standard-4|g2-standard-8|...|n1-standard-4|...|g4-standard-48|...]
-                                Instance type.  [default: g2-standard-8]
-  --isaac-workstation-gpu-count [1|2|4|8]
-                                Number of GPUs. N1: NVIDIA T4, G2: NVIDIA L4,
-                                G4: NVIDIA RTX PRO 6000.  [default: 1]
-
-```
-
-</details>
-
-<details>
-<summary>deploy-azure options</summary>
-
-```
-Options:
-  --debug / --no-debug          Enable debug output.  [default: no-debug]
-  --prefix TEXT                 Prefix for all cloud resources.  [default: isaacautomator]
-  --from-image / --not-from-image
-                                Deploy from pre-built image, from bare OS
-                                otherwise.  [default: not-from-image]
-  --in-china [auto|yes|no]      Is deployment in China? (Local mirrors will be
-                                used.)  [default: auto]
-  --deployment-name TEXT        Name of the deployment.  [default: <random>]
-  --region TEXT                 Azure region.  [default: westus3]
-  --ingress-cidrs TEXT          CIDR blocks for ingress traffic, comma
-                                separated. "myip" for your public IP.
-                                [default: 0.0.0.0/0]
-  --existing [ask|repair|modify|replace|run_ansible]
-                                What to do if deployment already exists.
-                                [default: ask]
-  --isaacsim TEXT               Git ref at github.com/isaac-sim/IsaacSim, or
-                                "no".  [default: v6.0.0-dev2]
-  --isaaclab TEXT               Git ref at github.com/isaac-sim/IsaacLab, or
-                                "no".  [default: v3.0.0-beta]
-  --isaaclab-arena TEXT         Git ref at
-                                github.com/isaac-sim/IsaacLab-Arena, or
-                                "no".  [default: release/0.1.1]
-  --vnc-password TEXT           Password for VNC access.  [default: <random>]
-  --system-user-password TEXT   System user password.  [default: <random>]
-  --ssh-port TEXT               SSH port.  [default: 22]
-  --ssh-user TEXT               OS username on the deployed instances.
-                                [default: ubuntu]
-  --upload / --no-upload        Upload user data from "uploads/" to cloud
-                                instances.  [default: upload]
-  --instance-type TEXT          VM type (T4 and A10 supported).
-                                [default: Standard_NV36ads_A10_v5]
-  --login / --no-login          Login into Azure before deploying.
-                                [default: login]
-  --resource-group TEXT         Azure resource group (created if empty).
-                                [default: ""]
-```
-
-</details>
-
-<details>
-<summary>deploy-alicloud options</summary>
-
-```
-Options:
-  --debug / --no-debug          Enable debug output.  [default: no-debug]
-  --prefix TEXT                 Prefix for all cloud resources.  [default: isaacautomator]
-  --in-china [auto|yes|no]      Is deployment in China? (Local mirrors will be
-                                used.)  [default: auto]
-  --deployment-name TEXT        Name of the deployment.  [default: <random>]
-  --ingress-cidrs TEXT          CIDR blocks for ingress traffic, comma
-                                separated. "myip" for your public IP.
-                                [default: 0.0.0.0/0]
-  --existing [ask|repair|modify|replace|run_ansible]
-                                What to do if deployment already exists.
-                                [default: ask]
-  --isaacsim TEXT               Git ref at github.com/isaac-sim/IsaacSim, or
-                                "no".  [default: v6.0.0-dev2]
-  --isaaclab TEXT               Git ref at github.com/isaac-sim/IsaacLab, or
-                                "no".  [default: v3.0.0-beta]
-  --isaaclab-arena TEXT         Git ref at
-                                github.com/isaac-sim/IsaacLab-Arena, or
-                                "no".  [default: release/0.1.1]
-  --vnc-password TEXT           Password for VNC access.  [default: <random>]
-  --system-user-password TEXT   System user password.  [default: <random>]
-  --ssh-port TEXT               SSH port.  [default: 22]
-  --ssh-user TEXT               OS username on the deployed instances.
-                                [default: ubuntu]
-  --upload / --no-upload        Upload user data from "uploads/" to cloud
-                                instances.  [default: upload]
-  --aliyun-access-key TEXT      Alibaba Cloud Access Key.
-                                [default: ALIYUN_ACCESS_KEY env var]
-  --aliyun-secret-key TEXT      Alibaba Cloud Secret Key.
-                                [default: ALIYUN_SECRET_KEY env var]
-  --region TEXT                 Alibaba Cloud Region ID.
-                                [default: us-east-1]
-  --instance-type TEXT          Instance type.
-                                [default: ecs.gn7i-c16g1.4xlarge]
-
-Note: --from-image is not supported on Alibaba Cloud.
-```
-
-</details>
+`latest` is the newest stable release of each project, looked up when you deploy.
 
 ### Credential Management
 
