@@ -289,7 +289,8 @@ if __name__ == "__main__":
         # set DEBUG env var if --debug option is used, so that pre-click code can also see debug mode
         debug = "--debug" in sys.argv or os.environ.get("DEBUG", "0") == "1"
         # validate AWS credentials and prompt for new ones if needed
-        aws_validate_credentials(verbose=debug)
+        if "--help" not in sys.argv:
+            aws_validate_credentials(verbose=debug)
         # run command
         main()
     else:

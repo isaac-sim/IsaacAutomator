@@ -16,6 +16,7 @@ from src.python.aws import (
     _aws_use_device_code,
     aws_cli_set,
     aws_load_credentials,
+    aws_validate_credentials,
 )
 
 
@@ -180,6 +181,43 @@ class Test_AwsSsoLoginCommand(unittest.TestCase):
         cmd = mock_shell.call_args.args[0]
         self.assertIn("aws configure sso", cmd)
         self.assertIn("--use-device-code", cmd)
+
+
+@mock.patch("src.python.aws._aws_cli_get", return_value="us-east-1")
+@mock.patch("src.python.aws._aws_clear_credentials")
+@mock.patch("src.python.aws._aws_env_credentials_set", return_value=False)
+class Test_AwsSignInWithoutATerminal(unittest.TestCase):
+    def _validate(self, isatty, sso_profile, sts):
+        """Returns (number of sign-in attempts, exit code or None)."""
+        with mock.patch("sys.stdin") as stdin, mock.patch(
+            "src.python.aws._aws_sso_profile_configured", return_value=sso_profile
+        ), mock.patch(
+            "src.python.aws._aws_sts_check", side_effect=sts
+        ), mock.patch(
+            "src.python.aws._aws_export_credentials"
+        ), mock.patch(
+            "src.python.aws._aws_sso_login"
+        ) as login, redirect_stdout(io.StringIO()):
+            stdin.isatty.return_value = isatty
+            code = None
+            try:
+                aws_validate_credentials()
+            except SystemExit as e:
+                code = e.code
+            return login.call_count, code
+
+    def test_no_sso_profile_stops_without_trying(self, *_):
+        self.assertEqual(self._validate(False, False, [False]), (0, 1))
+
+    def test_failed_sign_in_stops_after_one_try(self, *_):
+        self.assertEqual(self._validate(False, True, [False, False]), (1, 1))
+
+    def test_device_code_sign_in_still_works(self, *_):
+        # it only prints a link and a code, so it needs no terminal
+        self.assertEqual(self._validate(False, True, [False, True]), (1, None))
+
+    def test_in_a_terminal_it_asks_again(self, *_):
+        self.assertEqual(self._validate(True, False, [False, False, True]), (2, None))
 
 
 class _FakeResult:
